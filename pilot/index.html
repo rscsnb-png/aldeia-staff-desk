@@ -739,7 +739,7 @@ const PILOT=!!window.__PILOT;
 const PILOTNOTE=PILOT&&!!window.__PILOTNOTE;
 const ISTEST=!!window.__ISTEST;
 const ONPILOT=location.pathname.includes('/pilot/');
-const VERSION='2.8.0-pilot';
+const VERSION='2.8.1-pilot';
 try{const ve=document.getElementById('ver');if(ve)ve.textContent='v'+VERSION}catch(e){}
 const COLLS=['branches','staff','children','grades','curriculum','topics','periods','breaks','resp','online','attendance','terms','clock','announce','requests','contacts','groups','papprove','mood','leavereq','incidents','maint','ibhide','tests','leave','holidays','entries','plans','signoffs','plocks','feedback','replies','log','stutests','kudos','wins','kidwins','stamps','wxmood','schoolhol'];
 const S={settings:{}}; COLLS.forEach(c=>S[c]=[]);
@@ -976,7 +976,8 @@ function render(){
     if(ui.tab!=='search'&&!tabsFor().some(t=>t[0]===ui.tab)) ui.tab='home';
     let h='';
     if(dbState==='none') h+=`<div class="banner info"><b>Sign in to Claude to use the shared tracker.</b><span>Ticks, comments and planning are saved in one shared place once you're signed in.</span></div>`;
-    else if(dbState==='error') h+=`<div class="banner"><b>Couldn't reach the shared data.</b><span>Check your connection, then reopen this page.</span></div>`;
+    else if(dbState==='slow') h+=`<div class="banner info"><b>Still loading…</b><span>Your connection is slow, so some items may be missing for a moment. This goes away by itself once everything has loaded.</span></div>`
+    else if(dbState==='error') h+=`<div class="banner"><b>Couldn't reach the shared data.</b><span>Check your connection, then tap Try again.${(window.__dbErr||[]).length?` <span class="small muted">(${esc(window.__dbErr.slice(0,3).join(', '))})</span>`:''}</span><button class="btn sm" onclick="location.reload()">Try again</button></div>`;
     if(ONPILOT&&signedIn()&&ui.tab!=='home') h+=`<div class="pilotbar"><b>Test pilot</b> · test data only. Your real Staff Desk is not affected.</div>`;
     if(PILOT&&signedIn()&&ui.tab!=='home'&&!navigator.onLine) h+=`<div class="banner"><b>You're offline</b><span class="small">Changes are saved on this phone and sent when you're back online.</span></div>`;
     if(ui.viewing) h+=`<div class="banner" style="background:var(--accent-soft)"><div class="row spread"><b>Viewing as ${esc(nm('staff',ui.me))}</b><button class="btn sm primary" data-act="viewexit">Back to my view</button></div></div>`;
@@ -3308,7 +3309,7 @@ render();
 document.getElementById('tabs').addEventListener('scroll',()=>syncTabs(false),{passive:true});
 window.addEventListener('resize',()=>syncTabs(false));
 (async()=>{
-  const timer=setTimeout(()=>{if(!loaded){dbState='error';loaded=true;render()}},10000);
+  const timer=setTimeout(()=>{if(!loaded){dbState='slow';loaded=true;render()}},15000);
   try{db=await window.claude?.use?.('db')}catch(e){db=null}
   if(!db){clearTimeout(timer);dbState='none';loaded=true;render();return}
   const got=new Set();
@@ -3316,9 +3317,9 @@ window.addEventListener('resize',()=>syncTabs(false));
     S[c]=snap.docs.map(d=>({id:d.id,...d.data()}));
     if(c==='entries'){entryMap={};S.entries.forEach(e=>entryMap[e.id]=e)}
     if(c==='signoffs'){soMap={};S.signoffs.forEach(s=>soMap[s.id]=1)}
-    got.add(c);if(got.size>=COLLS.length&&!loaded){loaded=true;clearTimeout(timer);dbState='ok'}
+    got.add(c);if(got.size>=COLLS.length&&(!loaded||dbState==='slow')){loaded=true;clearTimeout(timer);dbState='ok'}
     if(loaded)scheduleRender();
-  },()=>{clearTimeout(timer);dbState='error';loaded=true;scheduleRender()}));
+  },e=>{clearTimeout(timer);dbState='error';window.__dbErr=(window.__dbErr||[]).concat(c+': '+((e&&e.code)||'error'));console.warn('Staff Desk data error',c,e);loaded=true;scheduleRender()}));
   db.doc('settings/main').onSnapshot(s=>{S.settings=s.exists?(s.data()||{}):{}},()=>{});
   setInterval(()=>{if(!db||!loaded||!ui.me||ui.viewing||document.visibilityState!=='visible')return;const d=todayIso(),id=ui.me+'_'+d,cur=byId('online',id)||{},now=new Date().toISOString();
     const data={sid:ui.me,date:d,minutes:(cur.minutes||0)+1,first:cur.first||now,last:now};S.online=[...S.online.filter(x=>x.id!==id),{id,...data}];db.collection('online').doc(id).set(data).catch(()=>{})},60000);
