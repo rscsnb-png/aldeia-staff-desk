@@ -6,6 +6,7 @@
 <title>PILOT · Aldeia Staff Desk</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="theme-color" content="#3f5f5a">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <style>
 /* Layout: phone-first single column, 680px reference width, sticky header with tabs, warm beige ledger palette */
@@ -782,6 +783,9 @@ div.tgc{cursor:default}.tgc span{font-size:10.5px;opacity:.85}
 .tfles{display:flex;flex-direction:column;gap:4px;grid-column:1/-1}
 .ptab small{color:#666;font-weight:400}
 .ptab td.bad{color:#a12b20}
+
+.scn{display:inline-flex;flex-direction:column;line-height:1.15;text-align:left}.scn small{font-size:10px;font-weight:500;opacity:.75}.scn small.bad{color:#b3261e;opacity:1;font-weight:700}
+.schip.on .scn small{color:inherit}
 </style>
 </head>
 <body>
@@ -834,7 +838,7 @@ const PILOT=!!window.__PILOT;
 const PILOTNOTE=PILOT&&!!window.__PILOTNOTE;
 const ISTEST=!!window.__ISTEST;
 const ONPILOT=location.pathname.includes('/pilot/');
-const VERSION='2.13.0-pilot';
+const VERSION='2.14.0-pilot';
 try{const ve=document.getElementById('ver');if(ve)ve.textContent='v'+VERSION}catch(e){}
 const COLLS=['branches','staff','children','grades','curriculum','topics','periods','breaks','resp','online','attendance','terms','clock','announce','requests','contacts','groups','papprove','mood','leavereq','incidents','maint','ibhide','tests','leave','holidays','entries','plans','signoffs','plocks','feedback','replies','log','stutests','kudos','wins','kidwins','stamps','wxmood','schoolhol','acks','lessons'];
 const S={settings:{}}; COLLS.forEach(c=>S[c]=[]);
@@ -953,8 +957,13 @@ function initials(st){const n=staffLabel(st)||'?';return n.split(/\s+/).filter(B
 function spill(sid){if(!sid)return '';if(sid==='*')return '<span class="npill nall">all staff</span>';const [b,f]=sCol(sid),st=byId('staff',sid);return `<span class="npill" style="background:${b};color:${f}">${esc(st?(st.first||staffLabel(st)):'?')}</span>`}
 const multiStaff=()=>ui.mgr&&!ui.f.staff;
 function scopeStaff(){return sortByName('staff').filter(x=>!x.archived&&(!ui.f.branch||x.branchId===ui.f.branch))}
+function lastSeen(sid){let b=null;S.online.forEach(o=>{if(o.sid===sid&&(!b||(o.last||o.date)>(b.last||b.date)))b=o});return b}
+function seenLabel(sid){const o=lastSeen(sid),t=todayIso();if(!o)return ['never opened',true];const d=o.date||(o.last||'').slice(0,10);
+  let prev=addDays(parse(t),-1);while(prev.getDay()===0||prev.getDay()===6||holOf(iso(prev),sid))prev=addDays(prev,-1);const old=d<iso(prev);
+  if(d===t){const l=o.last?new Date(o.last):null;return [l?'today '+pad(l.getHours())+':'+pad(l.getMinutes()):'today',false]}
+  if(d===iso(addDays(parse(t),-1)))return ['yesterday',old];const n=Math.round((parse(t)-parse(d))/864e5);return [n+' days ago',old]}
 function staffChips(){if(!ui.mgr)return '';const l=scopeStaff();if(l.length<2)return '';
-  return `<div class="chiprow schips" role="group" aria-label="Show one staff member">${[['','All staff'],...l.map(x=>[x.id,x.first||staffLabel(x)])].map(([v,n])=>{const on=(ui.f.staff||'')===v,[b,f]=v?sCol(v):['#d9e7ef','#23729f'];return `<button class="chip schip${on?' on':''}" data-act="fstaff" data-v="${v}" aria-pressed="${on}"><span class="sini" style="background:${b};color:${f}">${v?esc(initials(byId('staff',v))):'★'}</span>${esc(n)}</button>`}).join('')}</div>`}
+  return `<div class="chiprow schips" role="group" aria-label="Show one staff member">${[['','All staff'],...l.map(x=>[x.id,x.first||staffLabel(x)])].map(([v,n])=>{const on=(ui.f.staff||'')===v,[b,f]=v?sCol(v):['#d9e7ef','#23729f'];const sl=v&&ui.isMgr?seenLabel(v):null;return `<button class="chip schip${on?' on':''}" data-act="fstaff" data-v="${v}" aria-pressed="${on}"${sl?` title="Last on the app: ${esc(sl[0])}"`:''}><span class="sini" style="background:${b};color:${f}">${v?esc(initials(byId('staff',v))):'★'}</span><span class="scn">${esc(n)}${sl?`<small class="${sl[1]?'bad':''}">${esc(sl[0])}</small>`:''}</span></button>`}).join('')}</div>`}
 function nextSchool(d,sid){let x=parse(d);for(let i=0;i<40;i++){const w=x.getDay(),di=iso(x);if(w!==0&&w!==6&&!holOf(di,sid||''))return di;x=addDays(x,1)}return d}
 function holOf(d,sid){if(sid&&sid!=='*')return holForBr(d,brOf(sid));const bs=(S.branches||[]).filter(b=>!b.archived);if(!bs.length)return holForBr(d,null);
   let f=null;for(const b of bs){const h=holForBr(d,b);if(!h)return null;f=f||h}return f}
@@ -1705,14 +1714,20 @@ function ntfItems(){const out=[],me=ui.me;
     const mine=new Set(S.feedback.filter(f=>f.from===me).map(f=>f.id));S.replies.forEach(r=>{if(mine.has(r.fid)&&r.by==='manager')out.push([r.at,'Manager replied: '+r.text])});
     S.leavereq.forEach(r=>{if(r.staffId===me&&r.decidedAt)out.push([r.decidedAt,'Leave '+r.status])});
     S.papprove.forEach(r=>{if(r.staffId===me&&r.decidedAt)out.push([r.decidedAt,'Week '+isoWeek(parse(r.ws))+' planning '+(r.status==='approved'?'approved':'needs changes')])});
-    S.announce.forEach(a=>out.push([a.at,'Announcement: '+a.title]))}
+    S.announce.forEach(a=>out.push([a.at,(a.important?'Important: ':'Announcement: ')+a.title]));
+    if(PILOTNOTE){const nowI=new Date().toISOString();
+      testsFor(me).forEach(x=>{const st=new Date(parse(x.date).getTime()-(Number(x.lead)||3)*864e5);st.setHours(7,0,0,0);const at=st.toISOString();if(at<=nowI)out.push([at,`Test reminder: ${tName(x.topicId)||x.title||'Test'} on ${fmt(x.date)}${x.time?' at '+x.time:''} · tap Got it`])});
+      S.leave.forEach(l=>{if(l.coverId===me&&l.to>=todayIso()){const at=l.at||(l.from+'T06:00:00');out.push([at,`You are covering ${nm('staff',l.staffId)} on ${fmt(l.from)}${l.to&&l.to!==l.from?' – '+fmt(l.to):''}`])}});
+      const n=new Date();if(n.getDay()===4&&n.getHours()>=8){const nws=weekDates(addDays(mondayOf(n),7));if(hasLessons(me,nws)){const g=lesGaps(me,nws).length;const t8=new Date(n);t8.setHours(8,0,0,0);if(g)out.push([t8.toISOString(),`Plan next week: ${g} lesson${g>1?'s':''} still to plan · due Friday 12:00`])}}}}
+  if(ui.isMgr&&PILOTNOTE){const n=new Date(),w=n.getDay();if(w>0&&w<6&&n.getHours()*60+n.getMinutes()>=510){const t=todayIso(),l=scopeStaff().filter(s=>!byId('online',s.id+'_'+t)&&!leaveOf(s.id,t)&&!holOf(t,s.id));const t8=new Date(n);t8.setHours(8,30,0,0);if(l.length)out.push([t8.toISOString(),`${l.length} staff not on the app yet today: ${l.slice(0,3).map(s=>s.first||staffLabel(s)).join(', ')}`])}
+    S.acks.forEach(a=>out.push([a.at,`${nm('staff',a.sid)} tapped Got it`]))}
   return out.filter(x=>x[0])}
 function ntfCheck(){if(!PILOT||!loaded||!signedIn()||!('Notification' in window)||Notification.permission!=='granted')return;
   const k='ntflast_'+meKey(),last=lsGet(k);const items=ntfItems().sort((a,b)=>b[0].localeCompare(a[0]));const top=items[0]?items[0][0]:new Date().toISOString();
   if(!last){lsSet(k,top);return}const nw=items.filter(x=>x[0]>last);if(!nw.length)return;lsSet(k,nw[0][0]);
   if(!document.hidden)return;
   const body=nw[0][1]+(nw.length>1?` (+${nw.length-1} more)`:'');
-  const show=r=>r.showNotification('Aldeia Staff Desk',{body,tag:'staffdesk',icon:ONPILOT?'../icon-192.png':'icon-192.png',badge:ONPILOT?'../icon-192.png':'icon-192.png'});
+  const show=r=>r.showNotification('Aldeia Staff Desk',{body,tag:'staffdesk',icon:'icon-192.png',badge:'icon-192.png'});
   if(navigator.serviceWorker&&navigator.serviceWorker.controller)navigator.serviceWorker.ready.then(show).catch(()=>{try{new Notification('Aldeia Staff Desk',{body})}catch(e){}});else try{new Notification('Aldeia Staff Desk',{body})}catch(e){}}
 if(PILOT){setInterval(ntfCheck,15000);window.addEventListener('online',()=>{render();toast('Back online · saving your changes')});window.addEventListener('offline',()=>render())}
 
