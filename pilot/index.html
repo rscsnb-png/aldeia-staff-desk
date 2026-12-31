@@ -786,6 +786,10 @@ div.tgc{cursor:default}.tgc span{font-size:10.5px;opacity:.85}
 
 .scn{display:inline-flex;flex-direction:column;line-height:1.15;text-align:left}.scn small{font-size:10px;font-weight:500;opacity:.75}.scn small.bad{color:#b3261e;opacity:1;font-weight:700}
 .schip.on .scn small{color:inherit}
+
+.ntfrow{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#eef6fb;border:1px solid #cfe3ef;border-radius:12px;padding:8px 11px;font-size:13px}
+.ntfrow.on{background:#eef6ee;border-color:#c6e0c6}.ntfrow.off{background:#fdf2f1;border-color:#f0c9c4}
+.ntfslim{display:flex;align-items:center;gap:4px;margin:0 0 8px}.ntfslim .ntfrow{flex:1}
 </style>
 </head>
 <body>
@@ -838,7 +842,7 @@ const PILOT=!!window.__PILOT;
 const PILOTNOTE=PILOT&&!!window.__PILOTNOTE;
 const ISTEST=!!window.__ISTEST;
 const ONPILOT=location.pathname.includes('/pilot/');
-const VERSION='2.14.0-pilot';
+const VERSION='2.14.1-pilot';
 try{const ve=document.getElementById('ver');if(ve)ve.textContent='v'+VERSION}catch(e){}
 const COLLS=['branches','staff','children','grades','curriculum','topics','periods','breaks','resp','online','attendance','terms','clock','announce','requests','contacts','groups','papprove','mood','leavereq','incidents','maint','ibhide','tests','leave','holidays','entries','plans','signoffs','plocks','feedback','replies','log','stutests','kudos','wins','kidwins','stamps','wxmood','schoolhol','acks','lessons'];
 const S={settings:{}}; COLLS.forEach(c=>S[c]=[]);
@@ -1077,11 +1081,18 @@ function renderChrome(){
     return `<button class="bn${on?' on':''}${PILOTNOTE&&k==='plan'?' bnplan':''}" data-act="${k==='more'?'moretog':'tab'}" data-t="${k}" aria-label="${l}"${on?' aria-current="page"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${on?2.1:1.8}" aria-hidden="true">${NAVICO[k]}</svg><span>${l}</span>${b?`<span class="bnb">${b}</span>`:''}</button>`}).join('');
   renderMore();
 }
+function ntfState(){if(!('Notification' in window)||!navigator.serviceWorker)return 'none';return Notification.permission}
+function ntfRow(){const st=ntfState();
+  if(st==='granted')return `<div class="ntfrow on"><span>🔔 <b>Phone notifications are on</b> for this phone</span><button class="btn sm" data-act="ntftest">Send a test</button></div>`;
+  if(st==='denied')return `<div class="ntfrow off"><span>🔕 <b>Notifications are blocked</b> on this phone.<br><span class="small">Android: press and hold the Staff Desk icon → App info (ⓘ) → Notifications → allow. Or in Chrome: ⋮ → Settings → Site settings → Notifications → allow this site. Then reopen the app.</span></span></div>`;
+  if(st==='none')return `<div class="ntfrow off"><span class="small">This browser can't show phone notifications. Open the app from its home screen icon, or in Chrome.</span></div>`;
+  return `<div class="ntfrow"><span>🔔 <b>Get phone notifications</b> · messages, tests and reminders pop up on this phone</span><button class="btn sm primary" data-act="ntfon">Turn on</button></div>`}
 function renderMore(){let m=document.getElementById('moresheet');if(!ui.moreOpen||!signedIn()){if(m)m.remove();return}
   if(!m){m=document.createElement('div');m.id='moresheet';m.className='sheetwrap';document.body.appendChild(m)}
   const inNav=navItems().map(x=>x[0]),items=tabsFor().filter(([k])=>!inNav.includes(k)),n=unread();
   m.innerHTML=`<div class="sheet" role="dialog" aria-label="More"><div class="row spread"><b>More</b><button class="btn sm" data-act="moretog">Close</button></div>
     <div class="sheetgrid">${items.map(([k,l])=>`<button class="sheetbtn${ui.tab===k?' on':''}" data-act="tab" data-t="${k}">${esc(l)}${k==='fb'&&n?` <span class="badge">${n}</span>`:''}</button>`).join('')}</div>
+    ${PILOT?ntfRow():''}
     <div class="row spread small" style="border-top:1px solid var(--line);padding-top:10px"><span class="muted">Aldeia Staff Desk v${VERSION}</span><div class="actions"><button class="btn sm" data-act="theme">${effTheme()==='dark'?'Light mode':'Dark mode'}</button>${window.__installPrompt?'<button class="btn sm primary" data-act="install">Install app</button>':''}<button class="btn sm" data-act="logout">Sign out</button></div></div></div>`}
 function syncTabs(ensure){const t=document.getElementById('tabs'),l=document.getElementById('tl'),r=document.getElementById('tr');if(!t||!l)return;
   if(t.hidden){l.hidden=r.hidden=true;return}
@@ -2307,7 +2318,7 @@ function vHome(){
   let h=`<div class="hhead"><div class="hgreet">${greet}</div><div class="hdrow"><div><div class="hdate">${DAYS_LONG[parse(d).getDay()]} ${parse(d).getDate()} ${MON_LONG[parse(d).getMonth()]}${d!==t?` <button class="hlink" data-act="htoday">Back to today</button>`:''}</div><div class="hweek">Week ${isoWeek(parse(d))}${termLabel(d)}</div></div>
     <div class="harrows"><button aria-label="Previous day" data-act="hday" data-n="-1">‹</button><button aria-label="Next day" data-act="hday" data-n="1">›</button></div></div>
     ${PILOTNOTE?homeStrip(d):''}<div class="hprog"${PILOTNOTE?' hidden':''}><div class="row spread"><b>${dn} of ${tot} done</b><b>${pct(dn,tot)}%</b></div><div class="hbar"><i style="width:${pct(dn,tot)}%"></i></div></div></div>`;
-  h+=PILOT?thuReminder()+homeNoticeLine()+calReminder()+notOnApp()+holNote(d)+bdBar(d)+eodCard(d):`<div class="halerts">${backupDue()}${fbNotice()}${homeMissed()}${homeBday()}${reminders()}</div>`;
+  h+=PILOT?thuReminder()+homeNoticeLine()+(ntfState()==='default'&&!lsGet('ntfhide')?`<div class="ntfslim">${ntfRow()}<button class="iconx" data-act="ntfhide" aria-label="Hide">×</button></div>`:'')+calReminder()+notOnApp()+holNote(d)+bdBar(d)+eodCard(d):`<div class="halerts">${backupDue()}${fbNotice()}${homeMissed()}${homeBday()}${reminders()}</div>`;
   const rows=[];
   its.forEach(i=>{const k=i.r.id+'|'+i.date+'|'+i.sid,e=entryMap[ekey(i.r,i.date,i.sid)]||{};rows.push({type:'task',key:'t:'+k,k,s:oStart(i.r),e:oEnd(i.r),t:i.r.text,o:i.r,done:i.st==='done',miss:i.st==='missed',who:i.cover||i.sid,cover:i.cover?i.sid:'',lock:signed(i.sid,i.date)&&!ui.mgr,comment:e.comment,photos:e.photos})});
   pls.filter(p=>!inLes(p)).forEach(p=>{const lk=p.staffId!=='*'&&plocked(p.staffId,p.date);rows.push({type:'plan',key:'p:'+p.id,id:p.id,s:oStart(p),e:oEnd(p),t:p.text,o:p,done:!!p.done,who:p.staffId,lock:lk&&!ui.mgr,comment:p.comment,photos:p.photos,cover:coverOf(p)?p.staffId:''})});
@@ -3410,7 +3421,9 @@ const acts={
   mtsave:async()=>{const item=val('tf-mt-item');if(!item){toast('Type what needs fixing.');return}
     if(await put('maint',newId(),{branchId:ui.isMgr?(ui.f.branch||''):myBranch(),item,where:val('tf-mt-where'),priority:val('tf-mt-pri')||'Normal',status:'reported',by:ui.me||'manager',at:new Date().toISOString(),photos:[]})){ui.clear.add('tf-mt-');render();toast('Reported')}},
   mtset:async b=>{const x=byId('maint',b.dataset.id);if(!x)return;const {id,...rest}=x,st=b.dataset.s;await put('maint',id,{...rest,status:st,...(st==='fixed'?{fixedAt:new Date().toISOString()}:{})});logAct(`Maintenance "${x.item}" marked ${st}`);toast(st==='fixed'?'Marked as fixed':'Marked as busy')},
-  ntfon:()=>{if(!('Notification' in window))return;Notification.requestPermission().then(p=>{lsSet('ntfask','1');toast(p==='granted'?'Notifications are on for this phone':'Notifications are blocked. You can allow them in your browser settings.');render()})},
+  ntfon:()=>{if(!('Notification' in window))return;Notification.requestPermission().then(p=>{lsSet('ntfask','1');toast(p==='granted'?'Notifications are on for this phone':'Notifications are blocked. You can allow them in your phone settings.');if(p==='granted')acts.ntftest();render();renderChrome()})},
+  ntfhide:()=>{lsSet('ntfhide','1');toast('You can turn notifications on any time under More');render()},
+  ntftest:()=>{navigator.serviceWorker.ready.then(r=>r.showNotification('Aldeia Staff Desk',{body:'Test · notifications work on this phone ✓',tag:'staffdesk-test',icon:'icon-192.png',badge:'icon-192.png'})).catch(()=>{try{new Notification('Aldeia Staff Desk',{body:'Test · notifications work on this phone ✓'})}catch(e){toast('Could not show a notification here.')}})},
   ntfno:()=>{lsSet('ntfask','1');render()},
   pswa:()=>parentSummary('wa'),
   ibselon:()=>{ui.ibSel=new Set();render()},
