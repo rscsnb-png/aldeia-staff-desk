@@ -687,6 +687,44 @@ select option:disabled{color:#aaa}
 .xpm{width:20px;height:20px;border-radius:50%;border:1px solid #c4c4bc;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;line-height:1;flex:0 0 auto}
 .xtrab{padding:0 10px 10px;display:flex;flex-direction:column;gap:8px}.xtrab>*{margin:0!important}
 .myfun{display:flex;flex-direction:column;gap:6px}
+
+#toast{z-index:120}
+.ckl>span{flex:1;min-width:0;white-space:normal;line-height:1.35}
+.ferr{background:#fdecec;border:1px solid #f0b8b8;color:#8f1d1d;border-radius:10px;padding:7px 11px;font-size:13px;font-weight:600}
+.dphide{display:none!important}
+.dpbtn{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:40px;padding:8px 12px;border:1px solid var(--line-strong,#c4c4bc);border-radius:10px;background:var(--surface,#fff);font:inherit;color:inherit;cursor:pointer;text-align:left}
+.dpmodal{z-index:110;align-items:flex-end}.dpcard{max-width:380px;width:100%;display:flex;flex-direction:column;gap:10px}
+@media(min-width:700px){.dpmodal{align-items:center}}
+.dpq{display:flex;gap:6px;flex-wrap:wrap}.dpnav{display:flex;align-items:center;justify-content:space-between}
+.dpg{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}.dpw{text-align:center;font-size:11px;font-weight:700;color:#777}.dpw.we{color:#aaa}
+.dpd{aspect-ratio:1/1;border:0;border-radius:50%;background:transparent;font:inherit;font-size:14px;cursor:pointer;color:inherit;position:relative}
+.dpd.out{color:#b4b4ac}.dpd.we{color:#9a9a92}.dpd.we.out{color:#cfcfc8}
+.dpd.ph{background:#fde2e2;color:#9b1d1d}.dpd.sh{background:#fff1c9}.dpd.out.ph,.dpd.out.sh{opacity:.55}
+.dpd.td{box-shadow:inset 0 0 0 2px #23729f}.dpd.on{background:#23729f!important;color:#fff!important;opacity:1}
+.dpd:disabled{opacity:.3;cursor:not-allowed}
+.dpleg{display:flex;gap:12px;color:#666}.dpleg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}.dpleg i.ph{background:#fde2e2;border:1px solid #e9a5a5}.dpleg i.sh{background:#fff1c9;border:1px solid #e3cc85}
+.dphl{line-height:1.5}
+.npill{display:inline-block;font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:999px;vertical-align:1px;white-space:nowrap;line-height:1.5}
+.npill.nall{background:#e2eef5;color:#23729f}
+.schips{margin-top:-2px}.schip{display:inline-flex;align-items:center;gap:6px;padding-left:5px}
+.sini{width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:800;flex:0 0 auto}
+.schip.on .sini{box-shadow:0 0 0 2px #fff}
+.gcnt{display:inline-block;font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:999px;background:#eceae2;color:#555;white-space:nowrap;vertical-align:1px;line-height:1.5}.gcnt.ok{background:#dff1e3;color:#1f6b3a}
+.gmem,.seenb{display:flex;flex-direction:column;gap:6px;padding:4px 0}
+.gm{display:flex;align-items:center;gap:8px;min-height:34px}.gsp{flex:1}
+.grow .gtap{border:0;background:transparent;font:inherit;text-align:left;padding:0;cursor:pointer;color:inherit;flex:1;min-width:0}
+.gsub{margin:0 0 6px 18px;border-left:2px solid #d9e7ef;padding-left:8px;display:flex;flex-direction:column;gap:4px}
+.bperson{display:flex;flex-direction:column;gap:12px}.bpsec{display:flex;flex-direction:column;gap:4px}
+.bph{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:4px 2px;border-bottom:1px solid #e1e1d9}
+.ttmode{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0}
+.ev.evgrp{border-style:dashed}
+.ttgcard .gm{min-height:30px}
+.tltest.tdue{border-left:4px solid #c0392b!important;background:#fff5f4}
+.ackbox{background:#fff7e6;border:1px solid #f0d49a;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.ackrow{display:flex;align-items:center;gap:10px;justify-content:space-between;background:#fff;border-radius:10px;padding:8px 10px}
+.noa{border:1px solid #f0c9c4;border-radius:14px;background:#fff7f6;margin:0 0 8px;overflow:hidden}
+.wab{white-space:nowrap}
+.ok{color:#1f6b3a}.bad{color:#a12b20}
 </style>
 </head>
 <body>
@@ -739,9 +777,9 @@ const PILOT=!!window.__PILOT;
 const PILOTNOTE=PILOT&&!!window.__PILOTNOTE;
 const ISTEST=!!window.__ISTEST;
 const ONPILOT=location.pathname.includes('/pilot/');
-const VERSION='2.8.1-pilot';
+const VERSION='2.9.0-pilot';
 try{const ve=document.getElementById('ver');if(ve)ve.textContent='v'+VERSION}catch(e){}
-const COLLS=['branches','staff','children','grades','curriculum','topics','periods','breaks','resp','online','attendance','terms','clock','announce','requests','contacts','groups','papprove','mood','leavereq','incidents','maint','ibhide','tests','leave','holidays','entries','plans','signoffs','plocks','feedback','replies','log','stutests','kudos','wins','kidwins','stamps','wxmood','schoolhol'];
+const COLLS=['branches','staff','children','grades','curriculum','topics','periods','breaks','resp','online','attendance','terms','clock','announce','requests','contacts','groups','papprove','mood','leavereq','incidents','maint','ibhide','tests','leave','holidays','entries','plans','signoffs','plocks','feedback','replies','log','stutests','kudos','wins','kidwins','stamps','wxmood','schoolhol','acks'];
 const S={settings:{}}; COLLS.forEach(c=>S[c]=[]);
 let entryMap={}, soMap={}, db=null, dl=null, assets=null, photoOk=false, loaded=false, dbState='loading';
 const lsGet=k=>{try{return localStorage.getItem('asd_'+k)}catch(e){return null}};
@@ -836,6 +874,31 @@ const brOf=sid=>{const st=sid&&sid!=='*'&&byId('staff',sid);return st?byId('bran
 const ctyOf=sid=>{const b=brOf(sid);return b?(b.country||'ZA'):''};
 function holForBr(d,b){const c=b?(b.country||'ZA'):'';const p=S.holidays.find(h=>h.date===d&&(!h.country||!c||h.country===c));if(p)return {kind:'pub',name:p.name||'Public holiday',h:p};
   if(b&&b.openHol==='1')return null;const x=(S.schoolhol||[]).find(h=>h.from&&h.from<=d&&d<=(h.to||h.from)&&(!h.country||!c||h.country===c));return x?{kind:'sch',name:x.name||'School holidays',h:x}:null}
+function dpLabel(v){if(!v)return 'Choose a date';const d=parse(v);return `${DAYS[d.getDay()]} ${d.getDate()} ${MON_LONG[d.getMonth()].slice(0,3)} ${d.getFullYear()}`}
+function enhanceDates(){if(ui.tab==='setup')return;panel.querySelectorAll('input[type="date"]').forEach(el=>{if(el.dataset.dp||el.closest('.dpnative'))return;const k=el.id||el.dataset.uiset;if(!k||(ui.dpNative&&ui.dpNative.has(k)))return;
+  el.dataset.dp='1';el.classList.add('dphide');const b=document.createElement('button');b.type='button';b.className='dpbtn';b.dataset.act='dpopen';b.dataset.for=k;b.innerHTML=`<span>${esc(dpLabel(el.value))}</span><span aria-hidden="true">📅</span>`;el.after(b)})}
+function dpEl(k){return document.getElementById(k)||panel.querySelector(`input[data-uiset="${k}"]`)}
+function dpFill(){const m=document.getElementById('dpm');if(!m||!ui.dp)return;const {k,ym}=ui.dp,el=dpEl(k),cur=el?el.value:'',t=todayIso(),[Y,M]=ym.split('-').map(Number),first=new Date(Y,M-1,1),start=addDays(first,-((first.getDay()+6)%7)),sid=holSid();
+  let cells='';for(let i=0;i<42;i++){const d=addDays(start,i),di=iso(d),w=d.getDay(),out=d.getMonth()!==M-1,hl=holOf(di,sid),dis=(el&&el.min&&di<el.min)||(el&&el.max&&di>el.max);
+    cells+=`<button type="button" class="dpd${out?' out':''}${w===0||w===6?' we':''}${hl?(hl.kind==='pub'?' ph':' sh'):''}${di===t?' td':''}${di===cur?' on':''}" data-act="dppick" data-v="${di}"${dis?' disabled':''}${hl?` title="${esc(hl.name)}"`:''}>${d.getDate()}</button>`}
+  const nxt=nextSchool(iso(addDays(parse(t),1)),sid),mon=iso(addDays(mondayOf(new Date()),7));
+  const hols=[];for(let i=0;i<42;i++){const di=iso(addDays(start,i));if(Number(di.slice(5,7))!==M)continue;const hl=holOf(di,sid);if(hl&&!hols.some(x=>x[1]===hl.name&&hl.kind==='sch'))hols.push([di,hl.name,hl.kind])}
+  m.innerHTML=`<div class="modalcard dpcard" role="dialog" aria-modal="true" aria-label="Choose a date"><div class="row spread"><b>${esc(dpLabel(cur))}</b><button type="button" class="iconx" data-act="dpclose" aria-label="Close">×</button></div>
+   <div class="dpq"><button type="button" class="btn sm" data-act="dppick" data-v="${t}">Today</button><button type="button" class="btn sm" data-act="dppick" data-v="${nxt}">Next school day</button><button type="button" class="btn sm" data-act="dppick" data-v="${mon}">Next Monday</button></div>
+   <div class="dpnav"><button type="button" class="iconx" data-act="dpmon" data-n="-1" aria-label="Previous month">‹</button><b>${MON_LONG[M-1]} ${Y}</b><button type="button" class="iconx" data-act="dpmon" data-n="1" aria-label="Next month">›</button></div>
+   <div class="dpg">${['M','T','W','T','F','S','S'].map((x,i)=>`<span class="dpw${i>4?' we':''}">${x}</span>`).join('')}${cells}</div>
+   <div class="dpleg small"><span><i class="ph"></i>Public holiday</span><span><i class="sh"></i>School holidays</span></div>
+   ${hols.length?`<div class="small muted dphl">${hols.slice(0,4).map(x=>`${parse(x[0]).getDate()} ${MON_LONG[M-1].slice(0,3)} · ${esc(x[1])}`).join('<br>')}</div>`:''}
+   <div class="row spread"><button type="button" class="hlink" data-act="dptype">Type the date instead</button>${cur&&!(el&&el.required)?'<button type="button" class="hlink" data-act="dppick" data-v="">Clear</button>':''}</div></div>`}
+const SPAL=[['#e3eefc','#1d4f91'],['#fde7ef','#9b1d4c'],['#e5f5ea','#1f6b3a'],['#fff1d6','#8a5a00'],['#efe6fb','#5b2a9c'],['#dff4f4','#0f6566'],['#fbe9e2','#9a3a17'],['#ececf4','#3c3f6b']];
+function sCol(sid){const l=sortByName('staff'),i=Math.max(0,l.findIndex(x=>x.id===sid));return SPAL[i%SPAL.length]}
+function initials(st){const n=staffLabel(st)||'?';return n.split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase()}
+function spill(sid){if(!sid)return '';if(sid==='*')return '<span class="npill nall">all staff</span>';const [b,f]=sCol(sid),st=byId('staff',sid);return `<span class="npill" style="background:${b};color:${f}">${esc(st?(st.first||staffLabel(st)):'?')}</span>`}
+const multiStaff=()=>ui.mgr&&!ui.f.staff;
+function scopeStaff(){return sortByName('staff').filter(x=>!x.archived&&(!ui.f.branch||x.branchId===ui.f.branch))}
+function staffChips(){if(!ui.mgr)return '';const l=scopeStaff();if(l.length<2)return '';
+  return `<div class="chiprow schips" role="group" aria-label="Show one staff member">${[['','All staff'],...l.map(x=>[x.id,x.first||staffLabel(x)])].map(([v,n])=>{const on=(ui.f.staff||'')===v,[b,f]=v?sCol(v):['#d9e7ef','#23729f'];return `<button class="chip schip${on?' on':''}" data-act="fstaff" data-v="${v}" aria-pressed="${on}"><span class="sini" style="background:${b};color:${f}">${v?esc(initials(byId('staff',v))):'★'}</span>${esc(n)}</button>`}).join('')}</div>`}
+function nextSchool(d,sid){let x=parse(d);for(let i=0;i<40;i++){const w=x.getDay(),di=iso(x);if(w!==0&&w!==6&&!holOf(di,sid||''))return di;x=addDays(x,1)}return d}
 function holOf(d,sid){if(sid&&sid!=='*')return holForBr(d,brOf(sid));const bs=(S.branches||[]).filter(b=>!b.archived);if(!bs.length)return holForBr(d,null);
   let f=null;for(const b of bs){const h=holForBr(d,b);if(!h)return null;f=f||h}return f}
 const holSid=()=>ui.isMgr?(ui.f.staff||''):ui.me;
@@ -990,7 +1053,7 @@ function render(){
       const keep=tp.value;tp.innerHTML=topicOpts(sel.value.replace('__new',''),keep,'—',true);tp.value=keep;if(tp.value!==keep)tp.value=''});
     ['pf','rf','tf'].forEach(p=>linkChild(p,false));
     panel.querySelectorAll('select[id$="start"]').forEach(syncEnd);
-    ui.clear.clear(); syncRecur();
+    ui.clear.clear(); syncRecur(); try{enhanceDates();if(ui.tab==='time')ttScroll()}catch(e){console.warn(e)}
     if(ui.tab==='fb'&&signedIn()&&loaded&&unread())lsSet(seenKey('fb'),new Date().toISOString());
     if(ui.tab==='inbox'&&signedIn()&&loaded&&unreadInbox())lsSet(seenKey('inbox'),new Date().toISOString());
     renderChrome();
@@ -1170,7 +1233,7 @@ function breaksFor(){const br=ui.mgr?(ui.f.branch||(ui.f.staff?(byId('staff',ui.
 function testBanner(t){const can=ui.mgr||t.by===ui.me;
   return `<div class="banner"><div class="row spread"><span><b>Test${t.time?' · '+tRange(t):''}:</b> ${esc(t.title||'')}${[nm('children',t.childId),nm('grades',t.gradeId),nm('curriculum',t.curId)].filter(Boolean).map(x=>' · '+esc(x)).join('')}</span>${can?`<button class="btn sm danger" data-act="del" data-c="tests" data-id="${t.id}">${ui.confirmDel==='tests'+t.id?'Tap again':'Delete'}</button>`:''}</div></div>`}
 function extraForms(){
-  const sd=selDates(), def=sd.includes(todayIso())?todayIso():sd[0], et=PILOTNOTE&&ui.editing.test?byId('tests',ui.editing.test):null;
+  const sd=selDates(), def=nextSchool(sd.includes(todayIso())?todayIso():sd[0],ui.isMgr?'':ui.me), et=PILOTNOTE&&ui.editing.test?byId('tests',ui.editing.test):null;
   return `<details class="card flt" id="testbox"${ui.testOpen||et?' open':''}><summary><span><span class="pmx"></span> ${et?'Edit test':'Add a test'}</span><span class="fsum">${PILOTNOTE?'':'Shows as a reminder '}<span class="chev">▾</span></span></summary>
    <div class="grid2"><label class="fld"><span>Child</span><select id="tf-child">${opt('children',et?et.childId||'':'','—')}</select></label></div>
    ${subjTopic('tf',et?{curriculumId:et.curId||'',topicId:et.topicId||''}:null)}
@@ -1179,7 +1242,7 @@ function extraForms(){
    <label class="fld"><span>Grade</span><select id="tf-grade">${opt('grades',et?et.gradeId||'':'','—')}</select></label>
    ${ui.mgr?`<label class="fld"><span>Branch</span><select id="tf-branch">${opt('branches',et?et.branchId||'':'','All branches')}</select></label><label class="fld"><span>Staff</span><select id="tf-staff">${opt('staff',et?et.staffId||'':'','All staff at branch')}</select></label>`:''}
    <label class="fld"><span>Remind days before</span><input type="number" id="tf-lead" value="${et?esc(et.lead||'3'):'3'}" min="0" max="30"></label></div>
-   <div class="actions">${ISTEST&&ui.tclashMsg?`<div class="banner warnb small">⚠ ${esc(ui.tclashMsg)}<br>Tap <b>Save</b> again to save anyway.</div>`:''}<button class="btn primary" data-act="savetest">${et?'Save changes':'Save test'}</button>${et?'<button class="btn" data-act="testcancel">Cancel</button>':''}</div></details>
+   <div class="actions">${ui.tfErr?`<div class="ferr" role="alert">⚠ ${esc(ui.tfErr)}</div>`:''}${ISTEST&&ui.tclashMsg?`<div class="banner warnb small">⚠ ${esc(ui.tclashMsg)}<br>Tap <b>Save</b> again to save anyway.</div>`:''}<button class="btn primary" data-act="savetest">${et?'Save changes':'Save test'}</button>${et?'<button class="btn" data-act="testcancel">Cancel</button>':''}</div></details>
   <details class="card flt" id="brkbox"${ui.brkOpen?' open':''}><summary><span><span class="pmx"></span> Add break time</span><span class="fsum">${breaksFor().length} saved <span class="chev">▾</span></span></summary>
    <div class="grid2"><label class="fld"><span>Name</span><input type="text" id="tf-bname" placeholder="e.g. Tea break"></label>
    ${ui.mgr?`<label class="fld"><span>Branch</span><select id="tf-bbranch">${opt('branches','','All branches')}</select></label>`:''}
@@ -1254,12 +1317,12 @@ function pilotBars(){let h='';const au=ui.isMgr?[]:annUnread();
 function vNews(){let h='';const staffN=br=>liveStaff().filter(x=>!br||x.branchId===br);
   if(ui.isMgr)h+=`<div class="card"><h3>Post an announcement</h3><label class="fld"><span>Title</span><input type="text" id="tf-an-title" placeholder="e.g. Staff meeting Friday 14:00"></label>
     <label class="fld"><span>Message</span><textarea id="tf-an-text" rows="3" placeholder="Details for staff"></textarea></label>
-    <div class="grid2"><label class="fld"><span>For</span><select id="tf-an-br">${opt('branches','','All branches')}</select></label></div>
+    <div class="grid2"><label class="fld"><span>For</span><select id="tf-an-br">${opt('branches','','All branches')}</select></label></div>${PILOTNOTE?'<label class="row ckl" style="gap:8px;min-height:40px"><input type="checkbox" id="tf-an-imp"><span><b>Important</b> · staff must tap "Got it" before they can see their tasks</span></label>':''}
     <div class="actions"><button class="btn primary" data-act="annpost">Post announcement</button></div><span class="muted small">Staff see it at the top of Today until they tick "I have read this".</span></div>`;
   const AR_=arcCut(annList(),a=>a.at,'news'),l=AR_.cur;if(!l.length)return h+`<div class="card empty">No announcements yet.</div>`+AR_.btn;
   l.forEach(a=>{const rd=a.reads||{},who=staffN(a.branchId),readN=who.filter(x=>rd[x.id]).length,notR=who.filter(x=>!rd[x.id]);
-    h+=`<div class="card"><div class="row spread small muted"><span>${a.branchId?esc(nm('branches',a.branchId)):'All branches'}</span><span>${fmtAt(a.at)}</span></div><h3 style="margin:0">${esc(a.title)}</h3>${a.text?`<div class="fbtext">${esc(a.text)}</div>`:''}
-    ${ui.isMgr?`<div class="row spread"><span class="pill ${readN===who.length?'done':'due'}">Read by ${readN} of ${who.length}</span><button class="btn sm danger" data-act="del" data-c="announce" data-id="${a.id}">${ui.confirmDel==='announce'+a.id?'Tap again':'Delete'}</button></div>${notR.length?`<div class="small muted">Not read yet: ${notR.map(x=>esc(staffLabel(x))).join(', ')}</div>`:''}`
+    h+=`<div class="card"><div class="row spread small muted"><span>${a.branchId?esc(nm('branches',a.branchId)):'All branches'}</span><span>${fmtAt(a.at)}</span></div><h3 style="margin:0">${a.important?'<span class="pill missed">Important</span> ':''}${esc(a.title)}</h3>${a.text?`<div class="fbtext">${esc(a.text)}</div>`:''}
+    ${ui.isMgr?`<div class="row spread"><span class="pill ${readN===who.length?'done':'due'}">Read by ${readN} of ${who.length}</span><button class="btn sm danger" data-act="del" data-c="announce" data-id="${a.id}">${ui.confirmDel==='announce'+a.id?'Tap again':'Delete'}</button></div>${notR.length?(PILOTNOTE?`<div class="seenb">${notR.map(x=>`<div class="gm">${spill(x.id)}<span class="small bad">✗ not yet</span><span class="gsp"></span>${nudgeLink(x.id,`Hi ${x.first||''}, please open Staff Desk and read the announcement: ${a.title}`)}</div>`).join('')}</div>`:`<div class="small muted">Not read yet: ${notR.map(x=>esc(staffLabel(x))).join(', ')}</div>`):''}`
       :rd[ui.me]?`<span class="pill done">Read ${fmtAt(rd[ui.me])}</span>`:`<div><button class="btn primary" data-act="annread" data-id="${a.id}">I have read this</button></div>`}</div>`});
   return h+AR_.btn}
 const RQ_PILL={requested:'due',ordered:'upcoming',delivered:'done',declined:'missed'};
@@ -1310,7 +1373,7 @@ function vPlanP(){
   if(ui.plBatch) return vPlanBatch();
   const ds=weekDates(ui.ws),d=plDaySel(),kids=classKids(),grps=classGroups(),w=ui.plWho||'';
   let h=thuReminder()+reminders()+(PILOTNOTE?`<div class="row spread" style="margin-bottom:-4px"><h2 style="margin:0">Plan</h2></div>`:'')+`<div class="pwnav"><button class="iconx" data-act="wk" data-n="-1" aria-label="Previous week">‹</button><div class="wl"><b>Week ${isoWeek(ui.ws)}</b> · ${esc(fmt(ds[0]).slice(4))} – ${esc(fmt(ds[4]).slice(4))}${termLabel(ds[0])}</div><button class="iconx" data-act="wk" data-n="1" aria-label="Next week">›</button><button class="btn sm primary" data-act="pltoday">${PILOTNOTE?'This week':'Today'}</button></div>`;
-  if(ui.mgr) h+=filtersCard();
+  if(ui.mgr) h+=filtersCard()+staffChips();
   h+=`<div class="wk5">${ds.map(x=>{const ps=plansFor([x]),dn=ps.filter(p=>p.done).length,lab=ps.length?(dn===ps.length?dn+' ✓':ps.length+' planned'):'empty';
     const hl=holOf(x,holSid());return `<button class="wkd${x===d?' on':''}${hl?' hol':ps.length?'':' empty'}" data-act="plday" data-d="${x}" aria-pressed="${x===d}"${hl?` title="${esc(hl.name)}"`:''}><span>${esc(dayWord(x))}</span><b>${parse(x).getDate()}</b><small>${hl&&!ps.length?esc(hl.kind==='pub'?'Holiday':'School hol.'):lab}</small>${bdStars(x)}</button>`}).join('')}</div>`;
   if(kids.length>1) h+=`<div class="chiprow" role="group" aria-label="Show planning for">${[['','All '+kids.length],...grps.map(g=>['g:'+g.id,g.name]),...kids.map(c=>['c:'+c.id,(c.name||'').split(' ')[0]])].map(([v,l])=>`<button class="chip${v===w?' on':''}" data-act="plwho" data-v="${v}" aria-pressed="${v===w}">${esc(l)}</button>`).join('')}</div>`;
@@ -1323,7 +1386,11 @@ function vPlanP(){
   h+=holNote(d)+planLockBanner(d);if(!PILOTNOTE)ts.forEach(t=>h+=testBanner(t));
   const used=new Set(ps.map(p=>p.periodId).filter(Boolean)),usedSt=new Set(ps.map(p=>oStart(p)));
   const free=periodsSorted().filter(x=>!used.has(x.id)&&!usedSt.has(x.start||'~'));
-  const rows=[...tk.map(i=>({s:oStart(i.r),html:PILOTNOTE&&!ui.planFull?`<div class="pslim">${chkRowTask(i)}</div>`:itemHtml(i)})),...ps.map(p=>({s:oStart(p),html:PILOTNOTE&&!ui.planFull?`<div class="pslim">${chkRowPlan(p)}</div>`:planHtml(p)})),...(PILOTNOTE?ts.map(t=>({s:t.time||'00',html:ISTEST&&!ui.planFull?testRowP(t):testRow(t)})):[]),
+  const byP=ui.plPerson&&multiStaff();
+  if(byP){h+=byPersonHtml(d,tk,ps,ts)+extraForms()+psSheet();return h}
+  const grows=[];let tk2=tk,ps2=ps;if(multiStaff()&&!ui.planFull){const gm={};tk.forEach(i=>{const g='t|'+oStart(i.r)+'|'+oEnd(i.r)+'|'+String(i.r.text||'').trim().toLowerCase();(gm[g]=gm[g]||[]).push({i})});ps.forEach(p=>{const g='p|'+oStart(p)+'|'+oEnd(p)+'|'+String(p.text||'').trim().toLowerCase();(gm[g]=gm[g]||[]).push({p})});
+    const gone=new Set();Object.entries(gm).forEach(([g,l])=>{if(l.length<2)return;l.forEach(x=>gone.add(x.i||x.p));grows.push({s:l[0].i?oStart(l[0].i.r):oStart(l[0].p),html:`<div class="pslim">${grpRowP(g,l)}</div>`})});tk2=tk.filter(x=>!gone.has(x));ps2=ps.filter(x=>!gone.has(x))}
+  const rows=[...grows,...tk2.map(i=>({s:oStart(i.r),html:PILOTNOTE&&!ui.planFull?`<div class="pslim">${chkRowTask(i)}</div>`:itemHtml(i)})),...ps2.map(p=>({s:oStart(p),html:PILOTNOTE&&!ui.planFull?`<div class="pslim">${chkRowPlan(p)}</div>`:planHtml(p)})),...(PILOTNOTE?ts.map(t=>({s:t.time||'00',html:ISTEST&&!ui.planFull?testRowP(t):testRow(t)})):[]),
     ...bs.map(x=>({s:x.start||'99',html:`<div class="brk${PILOTNOTE?' pthin':''}"><span class="pill">Break</span><span>${esc(x.name||'Break')} · ${esc(x.start||'')}${x.end?'–'+esc(x.end):''}</span></div>`})),
     ...free.map(x=>({s:x.start||'99',html:`<button class="slotadd" data-act="psopen" data-d="${d}" data-slot="${x.id}">+ Add activity · ${esc(periodLabel(x))}</button>`}))].sort((a,b)=>a.s.localeCompare(b.s));
   h+=ps.length||tk.length||(PILOTNOTE&&ts.length)?`<div class="ptl${PILOTNOTE?' thin':''}">${rows.map(r=>`<div class="ptlt">${r.s==='99'?'':esc(r.s)}</div><div class="ptlc">${r.html}</div>`).join('')}</div>`
@@ -1331,6 +1398,8 @@ function vPlanP(){
   h+=extraForms()+psSheet();
   return h}
 function psInit(d,slot){const p=byId('periods',slot),bl0=ISTEST&&!p?busyList(ui.isMgr?(ui.f.staff||''):ui.me,d):[],nf0=bl0.length?nextFree(bl0,bl0.reduce((a,b)=>b.e>a.e?b:a,bl0[0]).e):'';ui.ps={date:d,slot:p?p.id:(nf0?'own':''),start:p?p.start||'':nf0,end:p?p.end||'':(nf0?add30(nf0):''),who:'',kids:[],topicId:'',curriculumId:'',text:'',rep:false,staff:ui.isMgr?(ui.f.staff||''):ui.me,gname:''};ui.clash=null;ui.clear.add('tf-ps-')}
+function tfErr(m){ui.tfErr=m;render()}
+function psErr(m){ui.psErr=m;render();setTimeout(()=>document.querySelector('.ferr')?.scrollIntoView({block:'center',behavior:'smooth'}),50)}
 function psGrab(){const s=ui.ps;if(!s)return;const g=id=>document.getElementById(id);
   if(g('tf-ps-text'))s.text=g('tf-ps-text').value;if(g('tf-ps-start'))s.start=g('tf-ps-start').value;if(g('tf-ps-end'))s.end=g('tf-ps-end').value;
   if(g('tf-ps-rep'))s.rep=g('tf-ps-rep').checked;if(g('tf-ps-test'))s.isTest=g('tf-ps-test').checked;if(g('tf-ps-staff'))s.staff=g('tf-ps-staff').value;if(g('tf-ps-gname'))s.gname=g('tf-ps-gname').value}
@@ -1356,9 +1425,9 @@ function psSheet(){const s=ui.ps;if(!s)return '';const ds=weekDates(ui.ws),kids=
   <div class="pss"><div class="psl">3 · Subject</div><div class="chips">${tops.map(t=>chip('pstopic',t.id,esc(t.name),t.id===s.topicId)).join('')||'<span class="muted small">Add subjects in Setup → Subjects.</span>'}</div></div>
   <div class="pss"><div class="psl">4 · Activity</div>${sugg.length?`<div class="chips">${sugg.map(x=>chip('pstext',x,esc(x.length>28?x.slice(0,28)+'…':x),x===s.text)).join('')}</div>`:''}
     <input type="text" id="tf-ps-text" value="${esc(s.text)}" placeholder="What will you do? e.g. Phonics with picture cards" aria-label="Activity"></div>
-  <label class="row" style="gap:8px;min-height:40px"><input type="checkbox" id="tf-ps-rep"${s.rep?' checked':''}> Repeat every ${esc(dayWord(s.date))} this term</label>
-  <label class="row" style="gap:8px;min-height:40px"><input type="checkbox" id="tf-ps-test"${s.isTest?' checked':''}> This is a test (adds a test reminder 3 days before; needs a start and end time)</label>
-  ${clashBox('ps')}
+  <label class="row ckl" style="gap:8px;min-height:40px"><input type="checkbox" id="tf-ps-rep"${s.rep?' checked':''}><span>Repeat every ${esc(dayWord(s.date))} this term</span></label>
+  <label class="row ckl" style="gap:8px;min-height:40px"><input type="checkbox" id="tf-ps-test"${s.isTest?' checked':''}><span>This is a test · reminder 3 days before · needs a start and end time</span></label>
+  ${clashBox('ps')}${ui.psErr?`<div class="ferr" role="alert">⚠ ${esc(ui.psErr)}</div>`:''}
   <button type="button" class="btn primary big" data-act="pssave">${ui.clash&&ui.clash.f==='ps'?'Save anyway':'Save'+(lab?' · '+esc(lab):'')}</button>
   </div></div>`}
 function pbSrcDate(d,src){const dt=parse(d);if(src==='last')return iso(addDays(dt,-7));if(src==='mon')return iso(addDays(dt,-((dt.getDay()+6)%7)));
@@ -1450,7 +1519,7 @@ function testBars(){const t=todayIso();
   const list=ui.isMgr?S.tests.filter(x=>x.date&&x.date>=t&&daysBetween(t,x.date)<=(Number(x.lead)||3)&&(!ui.f.branch||!x.branchId||x.branchId===ui.f.branch)).sort((a,b)=>a.date.localeCompare(b.date)):(ui.me?testsFor(ui.me):[]);
   return list.slice(0,4).map(x=>{const d=daysBetween(t,x.date),when=d===0?'Today':d===1?'Tomorrow':'In '+d+' days';
     const what=[tName(x.topicId)||x.title||'Test',x.childId&&nm('children',x.childId),ui.isMgr&&x.staffId&&nm('staff',x.staffId)].filter(Boolean).map(esc).join(' · ');
-    return `<button class="hal hal-test" data-act="pltest" data-d="${x.date}"><span class="tico" aria-hidden="true">✎</span><span class="hal-t"><b>Test ${when.toLowerCase()} · ${esc(fmt(x.date))}${x.time?' at '+esc(x.time):''}</b><span>${what}</span></span></button>`}).join('')}
+    return `<button class="hal hal-test" data-act="pltest" data-d="${x.date}"><span class="tico" aria-hidden="true">✎</span><span class="hal-t"><b>Test ${when.toLowerCase()} · ${esc(fmt(x.date))}${x.time?' at '+esc(x.time):''}</b><span>${what}${ui.isMgr?(()=>{const a=testAud(x),n=a.filter(s=>byId('acks',ackId(s.id,'test_'+x.id))).length;return a.length?` · seen ${n}/${a.length}`:''})():''}</span></span></button>`}).join('')}
 
 /* 4 weekly plan approval */
 const papId=(sid,ws)=>sid+'_'+ws;
@@ -1487,7 +1556,7 @@ function absAlerts(){const t=todayIso(),from=iso(addDays(parse(t),-14)),out=[];
 const LV_TYPES=['Annual leave','Sick leave','Family responsibility','Study leave','Unpaid leave','Other'];
 function vLeave(){let h='';const ARm=arcCut(S.leavereq.filter(r=>r.staffId===ui.me).sort((a,b)=>(b.at||'').localeCompare(a.at||'')),r=>r.to||r.from,'lvm'),mine=ARm.cur;
   if(ui.me) h+=`<div class="card"><h3>Apply for leave</h3><div class="grid2"><label class="fld"><span>Type</span><select id="tf-lv-type">${LV_TYPES.map(x=>`<option>${x}</option>`).join('')}</select></label><span></span>
-    <label class="fld"><span>From</span><input type="date" id="tf-lv-from" value="${todayIso()}"></label><label class="fld"><span>To</span><input type="date" id="tf-lv-to"></label></div>
+    <label class="fld"><span>From</span><input type="date" id="tf-lv-from" value="${nextSchool(todayIso(),ui.me)}"></label><label class="fld"><span>To</span><input type="date" id="tf-lv-to"></label></div>
     <label class="fld"><span>Note (optional)</span><input type="text" id="tf-lv-note" placeholder="e.g. Doctor's appointment in the morning"></label>
     <div class="actions"><button class="btn primary" data-act="lvsend">Send request</button></div><span class="small muted">For sick leave you can add a photo of the doctor's note after sending.</span></div>`;
   const card=(r,mgr)=>{const days=workDays(r.from,r.to);
@@ -1672,7 +1741,7 @@ function bdLine(){const l=bdayList().filter(x=>x.days<=3);if(!l.length)return ''
 function dayScore(d){const its=itemsFor([d]).filter(i=>i.st!=='off'),ps=plansFor([d]),tot=its.length+ps.length,dn=its.filter(i=>i.st==='done').length+ps.filter(p=>p.done).length,ms=its.filter(i=>i.st==='missed').length+(d<todayIso()?ps.filter(p=>!p.done).length:0);return {tot,dn,ms}}
 const timeRange=o=>{const s=oStart(o),e=oEnd(o);return s==='99'?'Any time':s+(e?'–'+e:'')};
 function crow(x){const open=ui.rowMenu===x.k,STC={done:'ok',missed:'bad',due:'due',upcoming:'',off:'muted'};
-  return `<div class="crow${x.done?' cdone':''}${open?' cmopen':''}${x.qd?' cq':''}">${x.qd?'':`<input type="checkbox" ${x.tick} aria-label="Mark ${esc(x.title)} done">`}<span class="ctime">${esc(x.time)}</span><span class="ctx"><span class="ctt">${esc(x.title)}${x.icons}</span><span class="cmeta">${ISTEST&&x.qd&&x.time?`<span class="ctr">${esc(x.time)}</span> · `:''}${x.meta}<span class="cnar">${ISTEST&&x.qd&&x.time?'':' · '+esc(x.time)} · ${esc(nm('staff',x.who))} · ${esc(x.stl)}</span></span></span><span class="who ${bcls(x.who)}">${esc(nm('staff',x.who))}</span>${x.qd?x.qd:`<span class="cst ${STC[x.st]||''}">${esc(x.stl)}</span>`}<button class="cmore" data-act="rowmenu" data-k="${esc(x.k)}" aria-label="Actions for ${esc(x.title)}" aria-expanded="${open}">⋯</button>${open?`<div class="cmenu" role="menu">${x.menu.map(([a,ds,l,cls])=>`<button role="menuitem" class="${cls||''}" data-act="${a}" ${Object.entries(ds).map(([k,v])=>`data-${k}="${esc(v)}"`).join(' ')}>${esc(l)}</button>`).join('')}</div>`:''}</div>`}
+  return `<div class="crow${x.done?' cdone':''}${open?' cmopen':''}${x.qd?' cq':''}">${x.qd?'':`<input type="checkbox" ${x.tick} aria-label="Mark ${esc(x.title)} done">`}<span class="ctime">${esc(x.time)}</span><span class="ctx"><span class="ctt">${esc(x.title)}${x.icons}${multiStaff()&&!x.nopill?' '+spill(x.who):''}</span><span class="cmeta">${ISTEST&&x.qd&&x.time?`<span class="ctr">${esc(x.time)}</span> · `:''}${x.meta}<span class="cnar">${ISTEST&&x.qd&&x.time?'':' · '+esc(x.time)}${multiStaff()?'':' · '+esc(nm('staff',x.who))} · ${esc(x.stl)}</span></span></span>${multiStaff()?'':`<span class="who ${bcls(x.who)}">${esc(nm('staff',x.who))}</span>`}${x.qd?x.qd:`<span class="cst ${STC[x.st]||''}">${esc(x.stl)}</span>`}<button class="cmore" data-act="rowmenu" data-k="${esc(x.k)}" aria-label="Actions for ${esc(x.title)}" aria-expanded="${open}">⋯</button>${open?`<div class="cmenu" role="menu">${x.menu.map(([a,ds,l,cls])=>`<button role="menuitem" class="${cls||''}" data-act="${a}" ${Object.entries(ds).map(([k,v])=>`data-${k}="${esc(v)}"`).join(' ')}>${esc(l)}</button>`).join('')}</div>`:''}</div>`}
 function chkRowTask(i){const {r,date:d,sid,st,cover}=i,e=entryMap[ekey(r,d,sid)]||{},key=r.id+'|'+d+'|'+sid,lock=signed(sid,d)&&!ui.mgr,off=st==='off'?offReason(sid,d):'';
   if(ui.openC.has(key)||(ui.rowFull&&ui.rowFull.has('t'+key)))return `<div class="crfull">${itemHtml(i)}</div>`;
   const a=r.childId&&byId('attendance',d+'_'+r.childId);
@@ -1797,9 +1866,20 @@ function apprHist(){const done=S.papprove.filter(r=>r.status==='approved').sort(
 /* ---------- pilot round 8 ---------- */
 function qdBtn(done,act,ds,dis,label){return `<button class="qdone${done?' on':''}" data-act="${act}" ${ds}${dis?' disabled':''} aria-pressed="${done}" aria-label="${done?'Done. Tap to undo':'Mark '+esc(label||'')+' done'}">${done?'<span aria-hidden="true">✓</span> Done':'Done'}</button>`}
 const planQd=()=>PILOTNOTE&&ui.tab==='plan';
-function testCard(r,isOpen){const t=r.o,x=[t.time?tRange(t):'',nm('children',t.childId),nm('grades',t.gradeId),nm('curriculum',t.curId)].filter(Boolean).join(' · ');
-  return `<div class="tlc tltest slim qrow${t.done?' tdone':''}${isOpen?' tlx':''}"><button class="tlhit" data-act="hopen" data-k="${r.key}" aria-expanded="${isOpen}"><span class="tlh"><span><span class="tlt">${esc(r.t)}</span><span class="tlsub">${esc(x)}</span></span></span></button>${qdBtn(!!t.done,'testdone',`data-id="${t.id}"`,false,r.t)}${isOpen?`<div class="tlbody"><div class="tlacts">${canTest(t)?`<button class="btn" data-act="edittest" data-id="${t.id}">Edit test</button><button class="btn danger" data-act="del" data-c="tests" data-id="${t.id}">${ui.confirmDel==='tests'+t.id?'Tap again to delete':'Delete test'}</button>`:'<span class="small muted">Only the person who added this test can change it.</span>'}</div></div>`:''}</div>`}
-function planView(){return PILOTNOTE?`<div class="mmx" role="group" aria-label="Row size"><button class="${ui.planFull?'':'on'}" data-act="planfull" data-v="0" aria-pressed="${!ui.planFull}">Min</button><button class="${ui.planFull?'on':''}" data-act="planfull" data-v="1" aria-pressed="${!!ui.planFull}">Max</button></div>`:''}
+function testCard(r,isOpen){const t=r.o,due=!t.done&&t.date===todayIso(),x=[t.time?tRange(t):'',nm('children',t.childId),nm('grades',t.gradeId),nm('curriculum',t.curId)].filter(Boolean).join(' · ');
+  return `<div class="tlc tltest slim qrow${t.done?' tdone':''}${due?' tdue':''}${isOpen?' tlx':''}"><button class="tlhit" data-act="hopen" data-k="${r.key}" aria-expanded="${isOpen}"><span class="tlh"><span><span class="tlt">${esc(r.t)}${ui.isMgr?seenPill(t):''}${due?' <span class="pill missed">Today · mark written</span>':''}</span><span class="tlsub">${esc(x)}</span></span></span></button>${qdBtn(!!t.done,'testdone',`data-id="${t.id}"`,false,r.t)}${isOpen?`<div class="tlbody">${ui.isMgr?seenBox(t):''}<div class="tlacts">${canTest(t)?`<button class="btn" data-act="edittest" data-id="${t.id}">Edit test</button><button class="btn danger" data-act="del" data-c="tests" data-id="${t.id}">${ui.confirmDel==='tests'+t.id?'Tap again to delete':'Delete test'}</button>`:'<span class="small muted">Only the person who added this test can change it.</span>'}</div></div>`:''}</div>`}
+function grpRowP(g,l){const k='g'+hashI(g).toString(36),open=ui.grpOpen===k,f=l[0],title=f.i?f.i.r.text:f.p.text,time=f.i?timeRange(f.i.r):timeRange(f.p);
+  const dn=l.filter(x=>x.i?(entryMap[ekey(x.i.r,x.i.date,x.i.sid)]||{}).done:x.p.done).length,all=dn===l.length;
+  return `<div class="crow cq grow${all?' cdone':''}"><span class="ctime">${esc(time)}</span><button class="ctx gtap" data-act="grptog" data-k="${k}" aria-expanded="${open}"><span class="ctt">${esc(title)} <span class="npill nall">${grpLabel(l.length)}</span></span><span class="cmeta"><span class="ctr">${esc(time)}</span> · ${f.i?'Task':'Plan'} · ${dn}/${l.length} done · ${open?'tap to close':'tap to see who'}</span></button><span class="gcnt${all?' ok':''}">${all?'✓ ':''}${dn}/${l.length}</span></div>${open?`<div class="gsub">${l.map(x=>x.i?chkRowTask(x.i):chkRowPlan(x.p)).join('')}</div>`:''}`}
+function byPersonHtml(d,tk,ps,ts){const st=scopeStaff();let h='<div class="bperson">';
+  if(ts.length)h+=`<div class="bpsec"><div class="bph"><b>Tests</b></div>${ts.map(t=>ISTEST?testRowP(t):testRow(t)).join('')}</div>`;
+  st.forEach(x=>{const a=tk.filter(i=>(i.cover||i.sid)===x.id),b=ps.filter(p=>p.staffId===x.id),n=a.length+b.length,dn=a.filter(i=>(entryMap[ekey(i.r,i.date,i.sid)]||{}).done).length+b.filter(p=>p.done).length,hl=holOf(d,x.id),lv=leaveOf(x.id,d);
+    const rows=[...a.map(i=>({s:oStart(i.r),h:chkRowTask(i)})),...b.map(p=>({s:oStart(p),h:chkRowPlan(p)}))].sort((p,q)=>p.s.localeCompare(q.s));
+    h+=`<div class="bpsec"><div class="bph">${spill(x.id)}<b>${esc(staffLabel(x))}</b><span class="small muted">${hl?esc(hl.name):lv?'On leave':n?`${n} item${n>1?'s':''} · ${dn} done`:''}</span>${!n&&!hl&&!lv?'<span class="pill missed">Nothing planned</span>':''}</div>${rows.map(r=>`<div class="pslim">${r.h}</div>`).join('')}</div>`});
+  return h+'</div>'}
+function ttScroll(){if(ui.day!=='all')return;const w=panel.querySelector('.ttwrap'),c=panel.querySelector('.tth.ttoday');if(!w||!c||w.scrollWidth<=w.clientWidth+4||w.dataset.sc)return;w.dataset.sc='1';w.scrollLeft=Math.max(0,c.parentElement.offsetLeft-52)}
+function ttSwipe(dir){const ds=weekDates(ui.ws);let i=ds.indexOf(ui.day);if(i<0)return;i+=dir;if(i<0){ui.ws=addDays(ui.ws,-7);ui.day=weekDates(ui.ws)[4]}else if(i>4){ui.ws=addDays(ui.ws,7);ui.day=weekDates(ui.ws)[0]}else ui.day=ds[i];ui.ttGrp=null;render()}
+function planView(){return PILOTNOTE?`<div class="mmx" role="group" aria-label="Row size"><button class="${ui.planFull||ui.plPerson?'':'on'}" data-act="planfull" data-v="0" aria-pressed="${!ui.planFull&&!ui.plPerson}">Min</button><button class="${ui.planFull&&!ui.plPerson?'on':''}" data-act="planfull" data-v="1" aria-pressed="${!!ui.planFull}">Max</button>${ui.mgr?`<button class="${ui.plPerson?'on':''}" data-act="planfull" data-v="2" aria-pressed="${!!ui.plPerson}">By person</button>`:''}</div>`:''}
 
 /* ---------- pilot round 9: weekly plan lock ---------- */
 const wkLock=(sid,d)=>{if(!PILOTNOTE||!sid||sid==='*'||!d)return null;const r=byId('papprove',papId(sid,iso(mondayOf(parse(d)))));return r&&(r.status==='submitted'||r.status==='approved')?r:null};
@@ -1828,13 +1908,14 @@ function vNoticesP(){let items=[];try{items=noticeItems()}catch(e){}const n=item
   if(!items.length)return h+'<div class="card empty">No notices right now. All caught up.</div>';
   return h+`<div class="halerts">${ntcRows(items)}</div>`}
 function ntcModal(){if(document.getElementById('ntm'))return true;if(!loaded||!signedIn()||ui.viewing)return false;
-  if(ui.ntcDone||lsGet('ntcpop_'+meKey())===todayIso())return false;let items=[];try{items=noticeItems()}catch(e){}if(!items.some(x=>!x.read)){ui.ntcDone=true;return false}
-  if(ui.tab!=='home')return true;ui.ntcDone=true;
+  const need=ackNeed();if(!need.length&&(ui.ntcDone||lsGet('ntcpop_'+meKey())===todayIso()))return false;let items=[];try{items=noticeItems()}catch(e){}if(!need.length&&!items.some(x=>!x.read)){ui.ntcDone=true;return false}
+  if(ui.tab!=='home')return true;if(!need.length)ui.ntcDone=true;
   const m=document.createElement('div');m.id='ntm';m.className='modal';document.body.appendChild(m);ntcModalFill();return true}
-function ntcModalFill(){const m=document.getElementById('ntm');if(!m)return;let items=[];try{items=noticeItems()}catch(e){}const n=items.filter(x=>!x.read).length;
+function ntcModalFill(){const m=document.getElementById('ntm');if(!m)return;let items=[];try{items=noticeItems()}catch(e){}const n=items.filter(x=>!x.read).length,need=ackNeed();
+  const ackH=need.length?`<div class="ackbox"><div class="small"><b>Please confirm you've seen ${need.length===1?'this':'these'}</b> · your manager can see when you tap Got it</div>${need.map(a=>a.kind==='test'?`<div class="ackrow"><span><b>Test ${esc(fmt(a.x.date))}${a.x.time?' at '+esc(a.x.time):''}</b><br><span class="small">${[tName(a.x.topicId)||a.x.title,a.x.childId&&nm('children',a.x.childId)].filter(Boolean).map(esc).join(' · ')}</span></span><button class="btn primary sm" data-act="ackgot" data-k="${a.k}">Got it</button></div>`:`<div class="ackrow"><span><b>Important · ${esc(a.x.title)}</b>${a.x.text?`<br><span class="small">${esc(a.x.text)}</span>`:''}</span><button class="btn primary sm" data-act="ackann" data-id="${a.x.id}">Got it</button></div>`).join('')}</div>`:'';
   m.innerHTML=`<div class="modalcard ntmcard" role="dialog" aria-modal="true" aria-labelledby="ntmh"><div class="row spread"><h2 id="ntmh" style="margin:0">Read your notices first</h2>${n?`<span class="count">${n} new</span>`:''}</div>
-  <p class="small muted" style="margin:0">Tap each notice once you have read it. Then go to your tasks for the day.</p><div class="halerts ntmlist">${ntcRows(items)}</div>
-  <div class="actions"><button class="btn primary" data-act="ntmclose" data-all="1">${n?'Mark all read and see my tasks':'See my tasks'}</button>${n?'<button class="btn" data-act="ntmclose">Later</button>':''}</div></div>`}
+  <p class="small muted" style="margin:0">Tap each notice once you have read it. Then go to your tasks for the day.</p>${ackH}<div class="halerts ntmlist">${ntcRows(items)}</div>
+  <div class="actions">${need.length?'<span class="small muted">Tap <b>Got it</b> on each one above to continue.</span>':`<button class="btn primary" data-act="ntmclose" data-all="1">${n?'Mark all read and see my tasks':'See my tasks'}</button>${n?'<button class="btn" data-act="ntmclose">Later</button>':''}`}</div></div>`}
 function ntcTick(){if(!signedIn())return;const sz=ntcSnz(),now=new Date().toISOString(),due=Object.keys(sz).filter(k=>sz[k]<=now);if(!due.length)return;
   const r=ntcRead().filter(k=>!due.includes(k));ntcSave(r);due.forEach(k=>delete sz[k]);lsSet('ntcsnz_'+meKey(),JSON.stringify(sz));
   let txt='';try{const it=noticeItems().find(x=>due.includes(x.k));if(it)txt=it.el.textContent.replace(/\s+/g,' ').trim()}catch(e){}
@@ -2149,13 +2230,15 @@ function vHome(){
   let h=`<div class="hhead"><div class="hgreet">${greet}</div><div class="hdrow"><div><div class="hdate">${DAYS_LONG[parse(d).getDay()]} ${parse(d).getDate()} ${MON_LONG[parse(d).getMonth()]}${d!==t?` <button class="hlink" data-act="htoday">Back to today</button>`:''}</div><div class="hweek">Week ${isoWeek(parse(d))}${termLabel(d)}</div></div>
     <div class="harrows"><button aria-label="Previous day" data-act="hday" data-n="-1">‹</button><button aria-label="Next day" data-act="hday" data-n="1">›</button></div></div>
     ${PILOTNOTE?homeStrip(d):''}<div class="hprog"${PILOTNOTE?' hidden':''}><div class="row spread"><b>${dn} of ${tot} done</b><b>${pct(dn,tot)}%</b></div><div class="hbar"><i style="width:${pct(dn,tot)}%"></i></div></div></div>`;
-  h+=PILOT?thuReminder()+homeNoticeLine()+calReminder()+holNote(d)+bdBar(d)+eodCard(d):`<div class="halerts">${backupDue()}${fbNotice()}${homeMissed()}${homeBday()}${reminders()}</div>`;
+  h+=PILOT?thuReminder()+homeNoticeLine()+calReminder()+notOnApp()+holNote(d)+bdBar(d)+eodCard(d):`<div class="halerts">${backupDue()}${fbNotice()}${homeMissed()}${homeBday()}${reminders()}</div>`;
   const rows=[];
   its.forEach(i=>{const k=i.r.id+'|'+i.date+'|'+i.sid,e=entryMap[ekey(i.r,i.date,i.sid)]||{};rows.push({type:'task',key:'t:'+k,k,s:oStart(i.r),e:oEnd(i.r),t:i.r.text,o:i.r,done:i.st==='done',miss:i.st==='missed',who:i.cover||i.sid,cover:i.cover?i.sid:'',lock:signed(i.sid,i.date)&&!ui.mgr,comment:e.comment,photos:e.photos})});
   pls.forEach(p=>{const lk=p.staffId!=='*'&&plocked(p.staffId,p.date);rows.push({type:'plan',key:'p:'+p.id,id:p.id,s:oStart(p),e:oEnd(p),t:p.text,o:p,done:!!p.done,who:p.staffId,lock:lk&&!ui.mgr,comment:p.comment,photos:p.photos,cover:coverOf(p)?p.staffId:''})});
   breaksFor().forEach(b=>rows.push({type:'brk',key:'b:'+b.id,s:b.start||'99',e:b.end||'',t:b.name||'Break'}));
   testsOnDate(d).forEach(x=>rows.push({type:'test',key:'x:'+x.id,s:x.time||'99',e:x.timeEnd||'',t:'Test: '+(x.title||''),o:x}));
   rows.sort((a,b)=>a.s.localeCompare(b.s));
+  if(multiStaff()){const gm={};rows.forEach(r=>{if(r.type!=='task'&&r.type!=='plan')return;const g=r.type+'|'+r.s+'|'+r.e+'|'+String(r.t||'').trim().toLowerCase();(gm[g]=gm[g]||[]).push(r)});
+    Object.entries(gm).forEach(([g,l])=>{if(l.length<2)return;const i=rows.indexOf(l[0]);l.forEach(x=>{const j=rows.indexOf(x);if(j>=0)rows.splice(j,1)});rows.splice(i,0,{type:'grp',key:'g:'+hashI(g).toString(36),s:l[0].s,e:l[0].e,t:l[0].t,o:l[0].o,sub:l[0].type,members:l,done:l.every(x=>x.done)})})}
   if(!rows.length)return h+`<div class="card empty">Nothing scheduled for ${d===t?'today':fmt(d)}.<button class="btn primary" data-act="tab" data-t="plan">Add planning</button></div>`+homeTail(d);
   const toM=x=>x&&x!=='99'?Number(x.slice(0,2))*60+Number(x.slice(3,5)):null;
   let cur=null;if(d===t){const act=rows.filter(r=>(r.type==='task'||r.type==='plan')&&!r.done&&toM(r.s)!=null);
@@ -2165,9 +2248,10 @@ function vHome(){
     if(r.type==='brk')return `<div class="tlc tlbrk">${esc(r.t)} · ${esc(r.s)}${r.e?'–'+esc(r.e):''}</div>`;
     if(r.type==='bday')return `<div class="tlc tlbday${PILOTNOTE&&r.boy?' boy':''}${ISTEST&&r.par?' par':''}"><span class="tlhit"><span class="tlt">${esc(r.t)}</span><span class="tlsub">Reminder · 06:55</span></span></div>`;
     if(r.type==='test'&&PILOTNOTE)return testCard(r,open===r.key);
+    if(r.type==='grp')return grpCard(r,open===r.key);
     if(r.type==='test')return `<div class="tlc tltest"><b>${esc(r.t)}</b><div class="tlsub">${[nm('grades',r.o.gradeId),nm('curriculum',r.o.curId)].filter(Boolean).map(esc).join(' · ')}</div></div>`;
     const isNow=cur&&cur.key===r.key,isOpen=open===r.key,o=r.o;
-    const sub=[r.s!=='99'?r.s+(r.e?'–'+r.e:''):'Any time',r.type==='task'?'Task':'Plan',o.childId&&nm('children',o.childId),tName(o.topicId)||nm('curriculum',o.curriculumId),(ui.mgr||r.cover)&&nm('staff',r.who)].filter(Boolean).map(esc).join(' · ');
+    const sub=[r.s!=='99'?r.s+(r.e?'–'+r.e:''):'Any time',r.type==='task'?'Task':'Plan',o.childId&&nm('children',o.childId),tName(o.topicId)||nm('curriculum',o.curriculumId),!multiStaff()&&(ui.mgr||r.cover)&&nm('staff',r.who)].filter(Boolean).map(esc).join(' · ');
     const tags=kidAlerts(o.childId,o.date||d)+(r.cover?`<span class="pill due">Cover for ${esc(nm('staff',r.cover))}</span>`:'')+(r.miss?'<span class="pill missed">Missed</span>':'')+(r.lock?'<span class="pill">Locked</span>':'');
     const ck=r.type==='task'?r.k:'p:'+r.id,editing=ui.openC.has(ck);
     let act='';
@@ -2179,10 +2263,30 @@ function vHome(){
       else act+='<div class="small muted">This day is locked. Ask your manager to unlock it.</div>';
       if(PILOT&&ui.isMgr)act+=r.type==='task'?`<div class="tlmgr"><button class="btn sm danger" data-act="del" data-c="resp" data-id="${o.id}">${ui.confirmDel==='resp'+o.id?'Tap again to delete':'Delete this responsibility'}</button>${o.staffId==='*'?'<span class="small muted">This task is for all staff, so it is deleted for everyone. To stop it for one person only, use Re-assign or Archive under Responsibilities.</span>':''}</div>`:`<div class="tlmgr"><button class="btn sm danger" data-act="del" data-c="plans" data-id="${r.id}">${ui.confirmDel==='plans'+r.id?'Tap again to delete':'Delete this plan'}</button></div>`;
     }
-    return `<div class="tlc ${r.done?'tldone':'tlopen'}${r.miss?' tlmiss':''}${isOpen?' tlx':''}${r.type==='plan'?' tlplan':''}${PILOTNOTE?' qrow':''}"><button class="tlhit" data-act="hopen" data-k="${r.key}" aria-expanded="${isOpen}"><span class="tlh"><span><span class="tlt">${esc(r.t)}${PILOT?rIcons(r):''}</span><span class="tlsub">${sub}</span></span>${isNow?'<span class="nowb">NOW</span>':''}</span></button>${PILOTNOTE?qdBtn(!!r.done,r.type==='task'?'hdone':'hpdone',r.type==='task'?`data-k="${r.k}"`:`data-id="${r.id}"`,r.lock,r.t):''}${tags||act?`<div class="tlbody">${tags?`<div class="meta">${tags}</div>`:''}${act}</div>`:''}</div>`};
+    return `<div class="tlc ${r.done?'tldone':'tlopen'}${r.miss?' tlmiss':''}${isOpen?' tlx':''}${r.type==='plan'?' tlplan':''}${PILOTNOTE?' qrow':''}"><button class="tlhit" data-act="hopen" data-k="${r.key}" aria-expanded="${isOpen}"><span class="tlh"><span><span class="tlt">${esc(r.t)}${PILOT?rIcons(r):''}${multiStaff()?' '+spill(r.who):''}</span><span class="tlsub">${sub}</span></span>${isNow?'<span class="nowb">NOW</span>':''}</span></button>${PILOTNOTE?qdBtn(!!r.done,r.type==='task'?'hdone':'hpdone',r.type==='task'?`data-k="${r.k}"`:`data-id="${r.id}"`,r.lock,r.t):''}${tags||act?`<div class="tlbody">${tags?`<div class="meta">${tags}</div>`:''}${act}</div>`:''}</div>`};
   h+=`<div class="tline${PILOT&&ui.isMgr?' thin':''}">${rows.map(r=>`<div class="tltime${cur&&cur.key===r.key?' tlnow':''}">${r.s==='99'?'Any':esc(r.s)}</div>${card(r)}`).join('')}</div>`;
   h+=`<div class="hfoot"><button class="btn sm" data-act="tab" data-t="plan">Open the week in Plan</button></div>`;
   return h+homeTail(d)}
+function grpLabel(n){const all=scopeStaff().length;return n>=all&&all>1?'all staff':n+' staff'}
+function grpCard(r,isOpen){const l=r.members,dn=l.filter(x=>x.done).length,o=r.o;
+  const sub=[r.s!=='99'?r.s+(r.e?'–'+r.e:''):'Any time',r.sub==='task'?'Task':'Plan',tName(o.topicId)||nm('curriculum',o.curriculumId)].filter(Boolean).map(esc).join(' · ');
+  return `<div class="tlc tlgrp ${r.done?'tldone':'tlopen'} qrow${isOpen?' tlx':''}"><button class="tlhit" data-act="hopen" data-k="${r.key}" aria-expanded="${isOpen}"><span class="tlh"><span><span class="tlt">${esc(r.t)} <span class="npill nall">${grpLabel(l.length)}</span> <span class="gcnt${r.done?' ok':''}">${r.done?'✓ ':''}${dn}/${l.length} done</span></span><span class="tlsub">${sub} · tap to see who</span></span></span></button>
+   ${isOpen?`<div class="tlbody"><div class="gmem">${l.slice().sort((a,b)=>nm('staff',a.who).localeCompare(nm('staff',b.who))).map(m=>`<div class="gm">${spill(m.who)}${m.miss?'<span class="pill missed">Missed</span>':''}<span class="gsp"></span>${qdBtn(!!m.done,m.type==='task'?'hdone':'hpdone',m.type==='task'?`data-k="${m.k}"`:`data-id="${m.id}"`,m.lock,m.t)}</div>`).join('')}</div></div>`:''}</div>`}
+const ackId=(sid,k)=>sid+'_'+k;
+function testAud(x){return liveStaff().filter(st=>x.staffId?st.id===x.staffId:(!x.branchId||st.branchId===x.branchId))}
+function ackNeed(){if(ui.isMgr||!ui.me||ui.viewing||!loaded)return [];const l=[];
+  testsFor(ui.me).forEach(x=>{if(!byId('acks',ackId(ui.me,'test_'+x.id)))l.push({k:'test_'+x.id,kind:'test',x})});
+  annList().filter(a=>a.important&&!(a.reads||{})[ui.me]).forEach(a=>l.push({k:'ann_'+a.id,kind:'ann',x:a}));return l}
+function nudgeLink(sid,msg){const st=byId('staff',sid)||{};return `<a class="btn xs wab" href="https://wa.me/${st.cell?waNum(st.cell):''}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener" title="${st.cell?'WhatsApp '+esc(st.first||''):'Add a cellphone under Setup → Staff to send it straight to them'}">💬 Nudge</a>`}
+function testMsg(x,sid){const st=byId('staff',sid)||{};return `Hi ${st.first||''}, please open Staff Desk: ${tName(x.topicId)||x.title||'Test'} test${x.childId?' for '+nm('children',x.childId):''} on ${fmt(x.date)}${x.time?' at '+x.time:''}. Tap "Got it" once you've seen it.`}
+function seenBox(x){const t=todayIso(),lead=Number(x.lead)||3,from=iso(addDays(parse(x.date),-lead)),aud=testAud(x);if(!aud.length)return '';
+  if(t<from)return `<div class="small muted seenb">Reminder starts ${esc(fmt(from))}. You'll see here who has tapped "Got it".</div>`;
+  const ok=aud.filter(s=>byId('acks',ackId(s.id,'test_'+x.id))),no=aud.filter(s=>!ok.includes(s));
+  return `<div class="seenb"><div class="small"><b>Seen ${ok.length} of ${aud.length}</b></div>${ok.map(s=>{const a=byId('acks',ackId(s.id,'test_'+x.id));return `<div class="gm">${spill(s.id)}<span class="small ok">✓ ${esc(fmtAt(a.at))}</span></div>`}).join('')}${no.map(s=>`<div class="gm">${spill(s.id)}<span class="small bad">✗ not yet</span><span class="gsp"></span>${nudgeLink(s.id,testMsg(x,s.id))}</div>`).join('')}</div>`}
+function seenPill(x){const t=todayIso(),from=iso(addDays(parse(x.date),-(Number(x.lead)||3))),aud=testAud(x);if(!aud.length||t<from)return '';const n=aud.filter(s=>byId('acks',ackId(s.id,'test_'+x.id))).length;return ` <span class="pill ${n===aud.length?'done':'due'}">Seen ${n}/${aud.length}</span>`}
+function notOnApp(){if(!ui.isMgr||ui.viewing||!loaded)return '';const now=new Date(),t=todayIso(),w=now.getDay();if(w===0||w===6||now.getHours()*60+now.getMinutes()<510)return '';
+  const l=scopeStaff().filter(s=>!byId('online',s.id+'_'+t)&&!leaveOf(s.id,t)&&!holOf(t,s.id));if(!l.length)return '';const op=!!ui.noaOpen;
+  return `<div class="noa${op?' open':''}"><button class="xtrah" data-act="noatog" aria-expanded="${op}"><span class="xpm" aria-hidden="true">${op?'−':'+'}</span><b>Not on the app yet today</b><span class="small muted">${esc(l.slice(0,3).map(s=>s.first||staffLabel(s)).join(', '))}${l.length>3?' +'+(l.length-3):''}</span><span class="ncount">${l.length}</span></button>${op?`<div class="xtrab">${l.map(s=>{const o=S.online.filter(x=>x.sid===s.id).sort((a,b)=>(b.date||'').localeCompare(a.date||''))[0];return `<div class="gm">${spill(s.id)}<span class="small muted">${o?'last seen '+esc(fmt(o.date)):'never opened'}</span><span class="gsp"></span>${nudgeLink(s.id,`Hi ${s.first||''}, please open Staff Desk for today's tasks and notices. https://rscsnb-png.github.io/aldeia-staff-desk/${ISTEST?'pilot/':''}`)}</div>`}).join('')}</div>`:''}</div>`}
 function homeTail(d){if(!ISTEST)return '';let h=coverBtn(d)?`<div class="funrow">${coverBtn(d)}</div>`:'';
   if(!fun())return h;
   const parts=[[kudoCards(),'high-fives'],[wxCard(),'your week'],[starCard(),'star of the month'],[kidWinCard(d),'kid wins'],[mysteryCard(),'mystery colleague'],[winsCard(),'wins']].filter(x=>x[0]);
@@ -2344,17 +2448,21 @@ function evPanel(){const E=ui.evEdit;if(!E)return '';const o=evObj(E);if(!o)retu
   ${clashBox('ev')}<div class="actions"><button class="btn primary" data-act="evsave">${ui.clash&&ui.clash.f==='ev'?'Save anyway':'Save'}</button><button class="btn" data-act="evcancel">Cancel</button></div></div>`}
 function vTime(){
   let h=weekNav()+(ui.mgr&&!PILOTNOTE?`<div class="card"><div class="grid2"><label class="fld"><span>Staff</span><select data-filter="staff"><option value="">All staff</option>${sortByName('staff').filter(x=>!ui.f.branch||x.branchId===ui.f.branch).map(x=>`<option value="${x.id}"${x.id===ui.f.staff?' selected':''}>${esc(staffLabel(x))}</option>`).join('')}</select></label>
-    <label class="fld"><span>Branch</span><select data-filter="branch">${opt('branches',ui.f.branch,'All branches')}</select></label></div></div>`:'')+filtersCard()+evPanel();
+    <label class="fld"><span>Branch</span><select data-filter="branch">${opt('branches',ui.f.branch,'All branches')}</select></label></div></div>`:'')+filtersCard()+staffChips()+evPanel();
+  if(PILOTNOTE&&!ui.ttInit){ui.ttInit=1;if(window.innerWidth<700&&ui.day==='all'){const t=todayIso();ui.day=weekDates(ui.ws).includes(t)?t:weekDates(ui.ws)[0]}}
   const F0=420,F1=1020,PX=12, ds=selDates();let T0=F0,T1=F1;
-  if(ui.mgr&&!ui.f.staff) h+=`<div class="banner info"><span class="small">Showing everyone. Pick one staff member above for a clearer timetable. Tap a block to edit it.</span></div>`;
+  if(ui.mgr&&!ui.f.staff&&!PILOTNOTE) h+=`<div class="banner info"><span class="small">Showing everyone. Pick one staff member above for a clearer timetable. Tap a block to edit it.</span></div>`;
+  if(PILOTNOTE)h+=`<div class="ttmode"><div class="mmx" role="group" aria-label="Timetable view"><button class="${ui.day!=='all'?'on':''}" data-act="ttview" data-v="day">Day</button><button class="${ui.day==='all'?'on':''}" data-act="ttview" data-v="week">Week</button></div>${ui.day!=='all'?'<span class="small muted">Swipe left or right for another day</span>':''}</div>`;
   const cols=ds.map(d=>{
     const ev=[];
     itemsFor([d]).forEach(i=>ev.push({id:i.r.id,ed:ui.mgr,k:'task',t:i.r.text,who:i.sid,done:i.st==='done',miss:i.st==='missed',s:toMin(oStart(i.r)),e:toMin(oEnd(i.r))}));
     plansFor([d]).forEach(p=>ev.push({id:p.id,ed:ui.mgr||p.staffId===ui.me||p.by===ui.me,k:'plan',t:p.text,who:p.staffId,done:p.done,s:toMin(oStart(p)),e:toMin(oEnd(p))}));
     breaksFor().forEach(b=>ev.push({id:b.id,ed:ui.mgr,k:'brk',t:b.name||'Break',who:'',s:toMin(b.start),e:toMin(b.end)}));
     const any=ev.filter(x=>x.s==null).concat(testsOnDate(d).map(t=>({k:'test',t:'Test: '+(t.title||'')})));
-    let tim=ev.filter(x=>x.s!=null).map(x=>{let s=Math.max(F0,Math.min(F1-15,x.s)),e=x.e==null||x.e<=x.s?x.s+30:x.e;e=Math.max(s+15,Math.min(F1,e));return {...x,s,e}});
-    tim.forEach(x=>x.clash=x.k!=='brk'&&tim.some(y=>y!==x&&y.s<x.e&&y.e>x.s&&(y.k==='brk'||y.who===x.who||y.who==='*'||x.who==='*')));
+    let ev2=ev;if(multiStaff()){const gm={};ev.forEach(x=>{if(x.s==null||x.k==='brk')return;const g=x.k+'|'+x.s+'|'+x.e+'|'+String(x.t||'').trim().toLowerCase();(gm[g]=gm[g]||[]).push(x)});
+      const gone=new Set();Object.entries(gm).forEach(([g,l])=>{if(l.length<2)return;l.forEach(x=>gone.add(x));ev2.push({grp:'tg'+hashI(d+g).toString(36),members:l,k:l[0].k,t:l[0].t,who:'*',done:l.every(x=>x.done),s:l[0].s,e:l[0].e,ed:true})});ev2=ev2.filter(x=>!gone.has(x));ui.ttGroups=ui.ttGroups||{};Object.assign(ui.ttGroups,Object.fromEntries(ev2.filter(x=>x.grp).map(x=>[x.grp,{d,members:x.members,t:x.t}])))}
+    let tim=ev2.filter(x=>x.s!=null).map(x=>{let s=Math.max(F0,Math.min(F1-15,x.s)),e=x.e==null||x.e<=x.s?x.s+30:x.e;e=Math.max(s+15,Math.min(F1,e));return {...x,s,e}});
+    tim.forEach(x=>x.clash=x.k!=='brk'&&!x.grp&&tim.some(y=>y!==x&&!y.grp&&y.s<x.e&&y.e>x.s&&(y.k==='brk'||y.who===x.who||y.who==='*'||x.who==='*')));
     tim.sort((a,b)=>a.s-b.s||b.e-a.e);
     let cl=[],cEnd=-1;const out=[];
     const flush=()=>{const lanes=[];cl.forEach(x=>{let i=lanes.findIndex(v=>v<=x.s);if(i<0){i=lanes.length;lanes.push(0)}lanes[i]=x.e;x.lane=i});cl.forEach(x=>x.n=lanes.length);out.push(...cl);cl=[]};
@@ -2367,17 +2475,18 @@ function vTime(){
   const H=(T1-T0)/15*PX, maxAny=Math.max(0,...cols.map(c=>c.any.length)), anyH=maxAny?maxAny*20+6:0;
   if(!all.length&&!maxAny) return h+`<div class="card empty">Nothing scheduled with a time${ui.day==='all'?' this week':' on '+fmt(ui.day)}.</div>`;
   const hm=m=>pad(Math.floor(m/60))+':'+pad(m%60);
-  const lbl=x=>`${esc(x.t)}${ui.mgr&&x.who&&x.who!==ui.f.staff?` · ${esc(nm('staff',x.who))}`:''}`;
+  const lbl=x=>`${esc(x.t)}${x.grp?` · ${grpLabel(x.members.length)}`:ui.mgr&&x.who&&x.who!==ui.f.staff?` · ${esc(nm('staff',x.who))}`:''}`;
   let g=`<div class="ttc ttime"><div class="tth"></div><div class="ttany${anyH?'':' ttany0'}" style="height:${anyH}px">${anyH?'<span class="small muted">Any</span>':''}</div><div class="ttbody" style="height:${H}px">${Array.from({length:(T1-T0)/60+1},(_,i)=>`<span class="tthr" style="top:${i*4*PX}px">${pad(T0/60+i)}:00</span>`).join('')}</div></div>`;
   cols.forEach(c=>{
     g+=`<div class="ttc"><div class="tth${c.d===todayIso()?' ttoday':''}">${DAYS[parse(c.d).getDay()]} ${parse(c.d).getDate()}</div>
     <div class="ttany${anyH?'':' ttany0'}" style="height:${anyH}px">${c.any.map(x=>`<div class="chip ev-${x.k}${x.done?' evdone':''}${x.ed?' evx':''}"${x.ed?` data-act="evedit" data-ek="${x.k}" data-eid="${x.id}" data-ed="${c.d}" data-es="${x.who||''}" role="button" tabindex="0"`:''}>${lbl(x)}</div>`).join('')}</div>
-    <div class="ttbody" style="height:${H}px;background-size:100% ${4*PX}px">${c.out.map(x=>`<div class="ev ev-${x.k}${x.done?' evdone':''}${x.miss?' evmiss':''}${x.clash?' clash':''}${x.ed?' evx':''}"${x.ed?` data-act="evedit" data-ek="${x.k}" data-eid="${x.id}" data-ed="${c.d}" data-es="${x.who||''}" role="button" tabindex="0"`:''} style="top:${(x.s-T0)/15*PX}px;height:${(x.e-x.s)/15*PX-2}px;left:calc(${x.lane/x.n*100}% + 2px);width:calc(${100/x.n}% - 4px)" title="${esc(x.t)} ${hm(x.s)}–${hm(x.e)}"><b>${hm(x.s)}</b> ${lbl(x)}</div>`).join('')}</div></div>`;
+    <div class="ttbody" style="height:${H}px;background-size:100% ${4*PX}px">${c.out.map(x=>`<div class="ev ev-${x.k}${x.done?' evdone':''}${x.miss?' evmiss':''}${x.clash?' clash':''}${x.ed?' evx':''}${x.grp?' evgrp':''}"${x.grp?` data-act="ttgrp" data-g="${x.grp}" role="button" tabindex="0"`:x.ed?` data-act="evedit" data-ek="${x.k}" data-eid="${x.id}" data-ed="${c.d}" data-es="${x.who||''}" role="button" tabindex="0"`:''} style="top:${(x.s-T0)/15*PX}px;height:${(x.e-x.s)/15*PX-2}px;left:calc(${x.lane/x.n*100}% + 2px);width:calc(${100/x.n}% - 4px)" title="${esc(x.t)} ${hm(x.s)}–${hm(x.e)}"><b>${hm(x.s)}</b> ${lbl(x)}</div>`).join('')}</div></div>`;
   });
   const clashes=cols.flatMap(c=>c.out.filter(x=>x.clash).map(x=>({...x,d:c.d})));
   h+=`<div class="row spread"><span></span><button class="btn sm primary" data-act="ttprint">Print timetable (landscape PDF)</button></div>`;
   h+=`<div class="legend"><span class="lg ev-task">Task</span><span class="lg ev-plan">Plan</span><span class="lg ev-brk">Break</span><span class="lg ev-test">Test</span><button class="lg clash lgbtn" data-act="clashlist">${ui.clashOpen?'Hide clashes':'Clashes'} (${clashes.length})</button></div>`;
   if(ui.clashOpen) h+=`<div class="card"><h3>Clashes</h3>${clashes.length?`<div class="list">${clashes.map(x=>`<div class="li"><div class="lt"><div>${esc(x.t)}</div><div class="muted small">${fmt(x.d)} · ${hm(x.s)}–${hm(x.e)}${x.who?' · '+esc(nm('staff',x.who)):''}</div></div><div class="acts">${x.ed?`<button class="btn sm" data-act="evedit" data-ek="${x.k}" data-eid="${x.id}" data-ed="${x.d}" data-es="${x.who||''}">Move or re-assign</button>`:'<span class="muted small">Ask your manager</span>'}</div></div>`).join('')}</div>`:'<div class="muted small">No clashes this week.</div>'}</div>`;
+  if(ui.ttGrp&&ui.ttGroups&&ui.ttGroups[ui.ttGrp]){const G=ui.ttGroups[ui.ttGrp];h+=`<div class="card ttgcard"><div class="row spread"><b>${esc(G.t)} · ${esc(fmt(G.d))}</b><button class="iconx" data-act="ttgrp" data-g="${ui.ttGrp}" aria-label="Close">×</button></div><div class="gmem">${G.members.slice().sort((a,b)=>nm('staff',a.who).localeCompare(nm('staff',b.who))).map(m=>`<div class="gm">${spill(m.who)}<span class="small muted">${m.done?'✓ done':'not done yet'}</span><span class="gsp"></span>${m.ed?`<button class="btn sm" data-act="evedit" data-ek="${m.k}" data-eid="${m.id}" data-ed="${G.d}" data-es="${m.who||''}">Edit</button>`:''}</div>`).join('')}</div></div>`}
   h+=`<div class="ttwrap"><div class="tt" style="grid-template-columns:48px repeat(${ds.length},minmax(${ds.length>1?88:200}px,1fr))">${g}</div></div>`;
   return h;
 }
@@ -2646,7 +2755,7 @@ function vResp(){if(PILOTNOTE)return vRespP();
 const COUNTRIES=[['','All countries'],['ZA','South Africa'],['NA','Namibia'],['NL','Netherlands']];
 const SETUP=[
  {c:'branches',t:'Branches',f:[{k:'name',l:'Branch name',ph:'e.g. Mbombela'},...(PILOT?[{k:'theme',l:'App colour for this branch',opts:THEMES.map(t=>[t.id,t.name])}]:[]),{k:'country',l:'Country (for holidays)',opts:COUNTRIES.slice(1)},{k:'openHol',l:'Open in school holidays?',opts:[['','No · planning pauses'],['1','Yes · staff still plan']]}],show:x=>`${esc(x.name)} <span class="muted small">${esc(CTY[x.country||'ZA'])}${x.openHol==='1'?' · open in school holidays':''}</span> <span class="who bc${Math.max(0,sortByName('branches').findIndex(b=>b.id===x.id))%6}">Colour</span>`},
- {c:'staff',t:'Staff',f:[{k:'first',l:'Name'},{k:'last',l:'Surname'},{k:'branchId',l:'Branch',s:'branches'},{k:'role',l:'Role (optional)',ph:'e.g. Facilitator'},{k:'email',l:'Login email',ph:'name@example.com'},{k:'pin',l:'PIN (for deleting and clearing)',def:'1234'},{k:'dob',l:'Birthday (optional)',type:'date'}],
+ {c:'staff',t:'Staff',f:[{k:'first',l:'Name'},{k:'last',l:'Surname'},{k:'branchId',l:'Branch',s:'branches'},{k:'role',l:'Role (optional)',ph:'e.g. Facilitator'},{k:'email',l:'Login email',ph:'name@example.com'},{k:'pin',l:'PIN (for deleting and clearing)',def:'1234'},{k:'cell',l:'Cellphone (for WhatsApp nudges)',ph:'e.g. 082 123 4567'},{k:'dob',l:'Birthday (optional)',type:'date'}],
    show:x=>`${esc(staffLabel(x))}<div class="muted small">${[nm('branches',x.branchId),x.role].filter(Boolean).map(esc).join(' · ')||'No branch'} · ${x.email?esc(x.email):'<span class="bad">No login email yet</span>'}</div>`},
  {c:'grades',t:'Grades',f:[{k:'name',l:'Grade',ph:'e.g. Grade R'}],show:x=>esc(x.name)},
  {c:'children',t:'Children',f:[{k:'name',l:'Child name and surname'},{k:'gradeId',l:'Grade',s:'grades'},{k:'branchId',l:'Branch',s:'branches'},{k:'dob',l:'Birthday',type:'date'},{k:'medical',l:'Medical or allergy alert (optional)',ph:'e.g. Peanut allergy, epilepsy'},{k:'p1',l:'Parent 1 name'},{k:'p1dob',l:'Parent 1 birthday',type:'date'},{k:'p2',l:'Parent 2 name'},{k:'p2dob',l:'Parent 2 birthday',type:'date'},{k:'curIds',l:'Curriculum for this child',multi:'curriculum'}],
@@ -2685,7 +2794,8 @@ function secForm(sec){
 const RESET_GROUPS=[['Daily records',[['entries','Ticks and comments'],['plans','Planning'],['signoffs','Sign-offs'],['plocks','Planning locks'],['online','Online time'],['attendance','Attendance register'],['clock','Clock-ins'],['feedback','Messages and notes'],['replies','Message replies'],['announce','Announcements'],['requests','Resource requests'],['contacts','Parent contact log'],['log','Change log'],['papprove','Planning approvals'],['leavereq','Leave and sick requests'],['incidents','Incidents'],['maint','Repairs'],['mood','Child mood check-ins'],['stutests','Student tests (written / HQ)'],['ibhide','Hidden inbox chats']]],
   ['Duties and calendar',[['resp','Responsibilities (duties)'],['tests','Test reminders'],['terms','School terms'],['breaks','Break times'],['leave','Staff leave'],['holidays','Public holidays'],['schoolhol','School holidays']]],
   ['Lists',[['staff','Staff'],['children','Children'],['branches','Branches'],['grades','Grades'],['curriculum','Curriculum'],['topics','Subjects'],['periods','Time periods'],['groups','Class groups']]],
-  ['Fun and recognition',[['kudos','High-fives'],['wins','Friday wins'],['kidwins','Kid wins'],['stamps','Milestone stamps'],['wxmood','Weekly weather mood']]]];
+  ['Fun and recognition',[['kudos','High-fives'],['wins','Friday wins'],['kidwins','Kid wins'],['stamps','Milestone stamps'],['wxmood','Weekly weather mood']]],
+  ['Confirmations',[['acks','"Got it" confirmations']]]];
 const RESET_ALL=RESET_GROUPS.flatMap(g=>g[1]);
 function rsRows(c){const w=ui.rsWho;if(!w)return S[c];const L=RESET_GROUPS[2][1].map(x=>x[0]);if(L.includes(c))return [];
   return S[c].filter(x=>{switch(c){case 'entries':{const r=byId('resp',x.rid)||{};return (x.sid||r.staffId)===w}
@@ -2855,10 +2965,10 @@ const acts={
   dtog:b=>{ui.fltOpen=false;const k=b.dataset.k;if(ui.openDays.has(k))ui.openDays.delete(k);else{if(k.startsWith('ib-'))[...ui.openDays].forEach(x=>{if(x.startsWith('ib-'))ui.openDays.delete(x)});if(/^[cp]\d/.test(k))[...ui.openDays].forEach(x=>{if(x[0]===k[0]&&/^[cp]\d/.test(x))ui.openDays.delete(x)});ui.openDays.add(k);if(/^[cp]\d/.test(k))ui.focusDay=k.slice(1)}render()},
   dall:b=>{const p=b.dataset.p,o=b.dataset.o==='1';selDates().forEach(d=>o?ui.openDays.add(p+d):ui.openDays.delete(p+d));render()},
   tscroll:b=>{const t=document.getElementById('tabs');t.scrollBy({left:Number(b.dataset.n)*t.clientWidth*0.7,behavior:'smooth'})},
-  savetest:async()=>{const sj=readSubj('tf'),d={title:(byId('topics',sj.topicId)||{}).name||'',topicId:sj.topicId,childId:val('tf-child'),date:val('tf-date'),gradeId:val('tf-grade'),curId:sj.curriculumId,lead:val('tf-lead')||'3',...(PILOT?{time:val('tf-ttime')}:{}),...(PILOTNOTE?{timeEnd:val('tf-tend')}:{}),branchId:ui.mgr?val('tf-branch'):myBranch(),staffId:ui.mgr?val('tf-staff'):'',by:ui.me||'manager'};
+  savetest:async()=>{ui.tfErr='';const sj=readSubj('tf'),d={title:(byId('topics',sj.topicId)||{}).name||'',topicId:sj.topicId,childId:val('tf-child'),date:val('tf-date'),gradeId:val('tf-grade'),curId:sj.curriculumId,lead:val('tf-lead')||'3',...(PILOT?{time:val('tf-ttime')}:{}),...(PILOTNOTE?{timeEnd:val('tf-tend')}:{}),branchId:ui.mgr?val('tf-branch'):myBranch(),staffId:ui.mgr?val('tf-staff'):'',by:ui.me||'manager'};
     fillFromChild(d,'curId');
-    if(!d.topicId&&!(PILOTNOTE&&ui.editing.test)){toast('Choose the subject for the test.');return} if(!d.date){toast('Pick the test date.');return}
-    if(PILOTNOTE&&(!d.time||!d.timeEnd)){toast('Choose when the test starts and ends.');return} if(PILOTNOTE&&d.timeEnd<=d.time){toast('The test must end after it starts.');return}
+    if(!d.topicId&&!(PILOTNOTE&&ui.editing.test)){tfErr('Choose the subject for the test.');return} if(!d.date){tfErr('Pick the test date.');return}
+    if(PILOTNOTE&&(!d.time||!d.timeEnd)){tfErr('Choose when the test starts and ends.');return} if(PILOTNOTE&&d.timeEnd<=d.time){tfErr('The test must end after it starts.');return}
     if(ISTEST){const who=d.staffId||(ui.isMgr?'':ui.me),bl=busyList(who,d.date,ui.editing.test).filter(b=>b.s<d.timeEnd&&d.time<b.e&&!/^Break|break/i.test(b.l)),bl2=busyList('',d.date,ui.editing.test).filter(b=>/^Test:/.test(b.l)&&b.s<d.timeEnd&&d.time<b.e&&S.tests.some(t=>t.date===d.date&&t.time===b.s&&d.childId&&t.childId===d.childId)),all=[...bl,...bl2];
       const sig=d.date+d.time+d.timeEnd+all.map(b=>b.l).join();if(all.length&&ui.tclash!==sig){ui.tclash=sig;ui.tclashMsg='This test clashes with '+all.map(b=>`${b.l} ${b.s}–${b.e}`).join(', ')+'.';render();toast('Clash found. Check the warning.');return}ui.tclash=null;ui.tclashMsg=''}
     const eid=PILOTNOTE&&ui.editing.test,old=eid&&byId('tests',eid);if(old){const {id:_i,...o}=old;if(!d.topicId){d.title=o.title||'';d.topicId=o.topicId||''}Object.assign(d,{done:o.done||false,doneBy:o.doneBy||'',doneAt:o.doneAt||'',by:o.by||d.by})}
@@ -2965,7 +3075,7 @@ const acts={
     if(!ui.mgr&&t)put('feedback','pc_'+id,{to:'manager',from:ui.me,text:`${p.text} (${fmt(p.date)}): ${t}`,at:new Date().toISOString(),ref:'plan:'+id});render();toast('Comment saved')},
   hmissed:()=>{ui.tab='check';ui.ws=mondayOf(new Date());ui.day='all';ui.ydayClosed=false;render();window.scrollTo(0,0)},
   annpost:async()=>{const t=val('tf-an-title'),x=val('tf-an-text');if(!t){toast('Give the announcement a title.');return}
-    if(await put('announce',newId(),{title:t,text:x,branchId:val('tf-an-br'),at:new Date().toISOString(),by:ui.me||'manager',reads:{}})){logAct('Posted announcement: '+t);ui.clear.add('tf-an');render();toast('Announcement posted')}},
+    if(await put('announce',newId(),{title:t,text:x,branchId:val('tf-an-br'),important:!!document.getElementById('tf-an-imp')?.checked,at:new Date().toISOString(),by:ui.me||'manager',reads:{}})){logAct('Posted announcement: '+t);ui.clear.add('tf-an');render();toast('Announcement posted')}},
   annread:async b=>{const a=byId('announce',b.dataset.id);if(!a||!ui.me)return;const {id,...rest}=a;a.reads={...(a.reads||{}),[ui.me]:new Date().toISOString()};render();await put('announce',id,{...rest,reads:a.reads});toast('Marked as read')},
   reqsave:async()=>{const item=val('tf-rq-item');if(!item){toast('Type what you need.');return}
     const d={item,qty:val('tf-rq-qty')||'1',needBy:val('tf-rq-by'),note:val('tf-rq-note'),branchId:myBranch()||ui.f.branch||'',by:ui.me||'manager',at:new Date().toISOString(),status:'requested'};
@@ -2990,21 +3100,21 @@ const acts={
   psgroup:async()=>{psGrab();const s=ui.ps,name=(s.gname||'').trim();if(!name){toast('Type a name for the group.');return}
     const kids=psKids(),id=newId(),g={name,branchId:plBranch(),childIds:kids};
     if(await put('groups',id,g)){if(!byId('groups',id))S.groups.push({id,...g});s.who='g:'+id;s.kids=[];s.gname='';ui.clear.add('tf-ps-gname');logAct('Created group '+name);render();toast('Group "'+name+'" saved')}},
-  pssave:async()=>{psGrab();const s=ui.ps;if(!s)return;const staffId=ui.isMgr?s.staff:ui.me;
-    if(!staffId){toast('Choose the staff member.');return}
-    if(!s.slot){toast('Choose a time slot.');return}
-    if(s.slot==='own'&&!s.start){toast('Choose the start time.');return}
-    const kids=psKids();if(!kids.length){toast('Choose who it is for.');return}
-    if(!s.text&&!s.topicId){toast('Choose or type the activity.');return}
+  pssave:async()=>{ui.psErr='';psGrab();const s=ui.ps;if(!s)return;const staffId=ui.isMgr?s.staff:ui.me;
+    if(!staffId){psErr('Choose the staff member.');return}
+    if(!s.slot){psErr('Choose a time slot, or pick your own start time.');return}
+    if(s.slot==='own'&&!s.start){psErr('Choose the start time.');return}
+    const kids=psKids();if(!kids.length){psErr('Choose who it is for.');return}
+    if(!s.text&&!s.topicId){psErr('Choose or type the activity.');return}
     const per=s.slot!=='own'?byId('periods',s.slot):null;
     const d={staffId,date:s.date,session:'',periodId:per?per.id:'',start:per?per.start||'':s.start,end:per?per.end||'':s.end,text:(s.text||'').trim()||tName(s.topicId),
       childIds:kids,childId:kids.length===1?kids[0]:'',groupId:s.who.startsWith('g:')?s.who.slice(2):'',wholeClass:s.who==='class',gradeId:'',curriculumId:s.curriculumId,topicId:s.topicId,
       done:false,photos:[],by:ui.me||'manager',updated:new Date().toISOString()};
-    if(PILOTNOTE&&s.isTest&&(!d.start||!d.end)){toast('A test needs a start and an end time.');return}
+    if(PILOTNOTE&&s.isTest&&(!d.start||!d.end)){psErr(d.start?'Add an end time · a test needs one.':'Add a start and end time · a test needs both.');return}
     if(checkClash('ps',d,[staffId],[d.date]))return;
     const pid=newId();if(s.rep)d.series=pid;
     if(await put('plans',pid,d)){if(s.isTest)await put('tests',newId(),{title:tName(d.topicId)||d.text,topicId:d.topicId,childId:kids.length===1?kids[0]:'',date:d.date,time:d.start||'',timeEnd:d.end||'',gradeId:'',curId:d.curriculumId||'',lead:'3',branchId:ui.isMgr?plBranch():myBranch(),staffId,by:ui.me||'manager'});let n=0;if(s.rep){const until=repUntilDefault();for(let k=1;k<=52;k++){const nd=iso(addDays(parse(d.date),7*k));if(nd>until)break;await put('plans',newId(),{...d,date:nd});n++}}
-      ui.ps=null;ui.clash=null;ui.plDay=d.date;ui.clear.add('tf-ps-');render();toast(n?`Saved and repeated for ${n} more week${n===1?'':'s'}`:'Activity saved')}},
+      ui.ps=null;ui.psErr='';ui.clash=null;ui.plDay=d.date;ui.clear.add('tf-ps-');render();toast(n?`Saved and repeated for ${n} more week${n===1?'':'s'}`:'Activity saved')}},
   pbopen:b=>{if(ISTEST)ui.fltOpen=false;ui.plBatch=b.dataset.d;ui.pb={src:'last'};ui.ps=null;ui.clear.add('tf-pb-');render();window.scrollTo(0,0)},
   pbclose:()=>{ui.plBatch=null;ui.ps=null;render()},
   pbsrc:b=>{ui.pb.src=b.dataset.v;ui.clear.add('tf-pb-');render()},
@@ -3101,7 +3211,7 @@ const acts={
   edittest:b=>{const t=byId('tests',b.dataset.id);if(!t)return;ui.editing.test=t.id;ui.clear.add('tf-');ui.tab='plan';ui.ws=mondayOf(parse(t.date));ui.plDay=t.date;ui.testOpen=true;render();document.getElementById('testbox')?.scrollIntoView({behavior:'smooth',block:'start'})},
   testcancel:()=>{ui.tclash=null;ui.tclashMsg='';ui.editing.test=null;ui.clear.add('tf-');ui.testOpen=false;render()},
   regprint:()=>regPrint(),
-  planfull:b=>{ui.planFull=b.dataset.v==='1';ui.rowMenu=null;render()},
+  planfull:b=>{ui.planFull=b.dataset.v==='1';ui.plPerson=b.dataset.v==='2';if(ui.plPerson&&ui.f.staff)ui.f.staff='';ui.rowMenu=null;render()},
   unlockweek:async b=>{const sid=b.dataset.s,ws=b.dataset.d,r=byId('papprove',papId(sid,ws));const at=new Date().toISOString();
     if(r){const {id,...rest}=r;r.status='changes';r.note='Unlocked so you can make changes. Submit again when ready.';r.decidedAt=at;await put('papprove',id,{...rest,status:'changes',note:r.note,decidedAt:at})}
     for(const f of S.feedback.filter(f=>f.kind==='unlock'&&f.scope==='week'&&f.from===sid&&f.date===ws&&!f.closed)){const {id,...rest}=f;f.closed=true;await put('feedback',id,{...rest,closed:true})}
@@ -3220,6 +3330,18 @@ const acts={
   },
   rsall:b=>{document.querySelectorAll('[id^="sf-rs-"]').forEach(el=>{if(el.type==='checkbox'&&!el.disabled)el.checked=b.dataset.v==='1'})},
   xtratog:()=>{ui.xtraOpen=!ui.xtraOpen;render()},
+  dpopen:b=>{const k=b.dataset.for,el=dpEl(k);if(!el)return;const v=el.value||todayIso();ui.dp={k,ym:v.slice(0,7)};let m=document.getElementById('dpm');if(!m){m=document.createElement('div');m.id='dpm';m.className='modal dpmodal';document.body.appendChild(m)}dpFill()},
+  dpmon:b=>{const [y,mo]=ui.dp.ym.split('-').map(Number),d=new Date(y,mo-1+Number(b.dataset.n),1);ui.dp.ym=iso(d).slice(0,7);dpFill()},
+  dppick:b=>{const el=dpEl(ui.dp.k);if(el){el.value=b.dataset.v;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));const bt=el.nextElementSibling;if(bt&&bt.classList.contains('dpbtn'))bt.firstElementChild.textContent=dpLabel(el.value)}document.getElementById('dpm')?.remove();ui.dp=null},
+  dpclose:()=>{document.getElementById('dpm')?.remove();ui.dp=null},
+  dptype:()=>{const k=ui.dp.k;(ui.dpNative=ui.dpNative||new Set()).add(k);document.getElementById('dpm')?.remove();ui.dp=null;const el=dpEl(k);if(el){el.classList.remove('dphide');const bt=el.nextElementSibling;if(bt&&bt.classList.contains('dpbtn'))bt.remove();el.focus()}},
+  fstaff:b=>{const v=b.dataset.v;ui.f.staff=ui.f.staff===v?'':v;ui.ttGrp=null;ui.grpOpen=null;render()},
+  grptog:b=>{ui.grpOpen=ui.grpOpen===b.dataset.k?null:b.dataset.k;render()},
+  ttview:b=>{if(b.dataset.v==='week')ui.day='all';else{const t=todayIso(),ds=weekDates(ui.ws);ui.day=ds.includes(t)?t:ds[0]}ui.ttGrp=null;render()},
+  ttgrp:b=>{ui.ttGrp=ui.ttGrp===b.dataset.g?null:b.dataset.g;render()},
+  noatog:()=>{ui.noaOpen=!ui.noaOpen;render()},
+  ackgot:async b=>{const k=b.dataset.k;if(!ui.me)return;const id=ackId(ui.me,k),d={sid:ui.me,key:k,at:new Date().toISOString()};S.acks=[...S.acks.filter(x=>x.id!==id),{id,...d}];ntcModalFill();await put('acks',id,d);render();ntcModalFill()},
+  ackann:async b=>{const a=byId('announce',b.dataset.id);if(!a||!ui.me)return;const {id,...rest}=a;a.reads={...(a.reads||{}),[ui.me]:new Date().toISOString()};ntcModalFill();await put('announce',id,{...rest,reads:a.reads});render();ntcModalFill()},
   calopen:()=>{ui.tab='setup';['holidays','schoolhol'].forEach(c=>ui.open.add(c));render();window.scrollTo(0,0)},
   saholadd:async()=>{const y=calYear(),l=saHolidays(y).filter(x=>!S.holidays.some(h=>h.date===x.date&&(!h.country||h.country==='ZA')));if(!l.length){toast(`SA public holidays for ${y} are already in.`);return}
     for(const x of l)await put('holidays',newId(),{...x,country:'ZA'});logAct(`Added ${l.length} SA public holidays for ${y}`);render();toast(`Added ${l.length} public holidays for ${y}`)},
@@ -3307,6 +3429,8 @@ function effTheme(){const t=document.documentElement.dataset.theme;if(t)return t
 /* ---------- boot ---------- */
 render();
 document.getElementById('tabs').addEventListener('scroll',()=>syncTabs(false),{passive:true});
+{let sx=0,sy=0;panel.addEventListener('touchstart',e=>{if(ui.tab!=='time'||ui.day==='all'||!e.target.closest('.ttwrap'))return;sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+ panel.addEventListener('touchend',e=>{if(!sx)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=0;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)ttSwipe(dx<0?1:-1)},{passive:true})}
 window.addEventListener('resize',()=>syncTabs(false));
 (async()=>{
   const timer=setTimeout(()=>{if(!loaded){dbState='slow';loaded=true;render()}},15000);
@@ -3321,8 +3445,8 @@ window.addEventListener('resize',()=>syncTabs(false));
     if(loaded)scheduleRender();
   },e=>{clearTimeout(timer);dbState='error';window.__dbErr=(window.__dbErr||[]).concat(c+': '+((e&&e.code)||'error'));console.warn('Staff Desk data error',c,e);loaded=true;scheduleRender()}));
   db.doc('settings/main').onSnapshot(s=>{S.settings=s.exists?(s.data()||{}):{}},()=>{});
-  setInterval(()=>{if(!db||!loaded||!ui.me||ui.viewing||document.visibilityState!=='visible')return;const d=todayIso(),id=ui.me+'_'+d,cur=byId('online',id)||{},now=new Date().toISOString();
-    const data={sid:ui.me,date:d,minutes:(cur.minutes||0)+1,first:cur.first||now,last:now};S.online=[...S.online.filter(x=>x.id!==id),{id,...data}];db.collection('online').doc(id).set(data).catch(()=>{})},60000);
+  const onTick=()=>{if(!db||!loaded||!ui.me||ui.viewing||document.visibilityState!=='visible')return;const d=todayIso(),id=ui.me+'_'+d,cur=byId('online',id)||{},now=new Date().toISOString();
+    const data={sid:ui.me,date:d,minutes:(cur.minutes||0)+1,first:cur.first||now,last:now};S.online=[...S.online.filter(x=>x.id!==id),{id,...data}];db.collection('online').doc(id).set(data).catch(()=>{})};setInterval(onTick,60000);setTimeout(onTick,6000);
   try{assets=await window.claude?.use?.('assets')}catch(e){assets=null}
   photoOk=!!assets; if(photoOk) scheduleRender();
 })();
