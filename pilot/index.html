@@ -842,7 +842,7 @@ const PILOT=!!window.__PILOT;
 const PILOTNOTE=PILOT&&!!window.__PILOTNOTE;
 const ISTEST=!!window.__ISTEST;
 const ONPILOT=location.pathname.includes('/pilot/');
-const VERSION='2.14.1-pilot';
+const VERSION='2.14.2-pilot';
 try{const ve=document.getElementById('ver');if(ve)ve.textContent='v'+VERSION}catch(e){}
 const COLLS=['branches','staff','children','grades','curriculum','topics','periods','breaks','resp','online','attendance','terms','clock','announce','requests','contacts','groups','papprove','mood','leavereq','incidents','maint','ibhide','tests','leave','holidays','entries','plans','signoffs','plocks','feedback','replies','log','stutests','kudos','wins','kidwins','stamps','wxmood','schoolhol','acks','lessons'];
 const S={settings:{}}; COLLS.forEach(c=>S[c]=[]);
@@ -1738,7 +1738,7 @@ function ntfCheck(){if(!PILOT||!loaded||!signedIn()||!('Notification' in window)
   if(!last){lsSet(k,top);return}const nw=items.filter(x=>x[0]>last);if(!nw.length)return;lsSet(k,nw[0][0]);
   if(!document.hidden)return;
   const body=nw[0][1]+(nw.length>1?` (+${nw.length-1} more)`:'');
-  const show=r=>r.showNotification('Aldeia Staff Desk',{body,tag:'staffdesk',icon:'icon-192.png',badge:'icon-192.png'});
+  const show=r=>r.showNotification('Aldeia Staff Desk',{body,tag:'staffdesk',icon:'icon-192.png',badge:'badge-96.png'});
   if(navigator.serviceWorker&&navigator.serviceWorker.controller)navigator.serviceWorker.ready.then(show).catch(()=>{try{new Notification('Aldeia Staff Desk',{body})}catch(e){}});else try{new Notification('Aldeia Staff Desk',{body})}catch(e){}}
 if(PILOT){setInterval(ntfCheck,15000);window.addEventListener('online',()=>{render();toast('Back online · saving your changes')});window.addEventListener('offline',()=>render())}
 
@@ -3423,7 +3423,7 @@ const acts={
   mtset:async b=>{const x=byId('maint',b.dataset.id);if(!x)return;const {id,...rest}=x,st=b.dataset.s;await put('maint',id,{...rest,status:st,...(st==='fixed'?{fixedAt:new Date().toISOString()}:{})});logAct(`Maintenance "${x.item}" marked ${st}`);toast(st==='fixed'?'Marked as fixed':'Marked as busy')},
   ntfon:()=>{if(!('Notification' in window))return;Notification.requestPermission().then(p=>{lsSet('ntfask','1');toast(p==='granted'?'Notifications are on for this phone':'Notifications are blocked. You can allow them in your phone settings.');if(p==='granted')acts.ntftest();render();renderChrome()})},
   ntfhide:()=>{lsSet('ntfhide','1');toast('You can turn notifications on any time under More');render()},
-  ntftest:()=>{navigator.serviceWorker.ready.then(r=>r.showNotification('Aldeia Staff Desk',{body:'Test · notifications work on this phone ✓',tag:'staffdesk-test',icon:'icon-192.png',badge:'icon-192.png'})).catch(()=>{try{new Notification('Aldeia Staff Desk',{body:'Test · notifications work on this phone ✓'})}catch(e){toast('Could not show a notification here.')}})},
+  ntftest:()=>{navigator.serviceWorker.ready.then(r=>r.showNotification('Aldeia Staff Desk',{body:'Test · notifications work on this phone ✓',tag:'staffdesk-test',icon:'icon-192.png',badge:'badge-96.png'})).catch(()=>{try{new Notification('Aldeia Staff Desk',{body:'Test · notifications work on this phone ✓'})}catch(e){toast('Could not show a notification here.')}})},
   ntfno:()=>{lsSet('ntfask','1');render()},
   pswa:()=>parentSummary('wa'),
   ibselon:()=>{ui.ibSel=new Set();render()},
