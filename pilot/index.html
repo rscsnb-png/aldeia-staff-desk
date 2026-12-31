@@ -754,6 +754,19 @@ select option:disabled{color:#aaa}
 .ev.lc-admin{background:#eef0f3;border-color:#55606e66;color:#55606e}
 .ev.lc-slate{background:#e3e8ee;border-color:#3a4a5c66;color:#3a4a5c}
 
+
+.tted{display:flex;flex-direction:column;gap:10px;border:2px solid #d9e7ef}
+.lesform{background:#f6f9fb;display:flex;flex-direction:column;gap:8px}
+.lcols{gap:6px}.lcol{width:30px;height:30px;border-radius:50%;border:2px solid;cursor:pointer}.lcol.on{box-shadow:0 0 0 3px #23729f}
+.ttgw{overflow-x:auto;max-width:100%}
+.ttg{border-collapse:collapse;width:100%;min-width:560px;font-size:12px;background:#e8e8e0}
+.ttg th{background:#c0c0b8;padding:5px;border:1px solid #b0b0a8;text-align:center;font-weight:700;white-space:nowrap}
+.ttg tbody th{font-size:11.5px;line-height:1.25}.ttg tbody th small{font-weight:400;color:#555}
+.ttg td{background:#fafaf8;border:1px solid #d5d5cd;vertical-align:top;padding:3px;min-width:96px}
+.tgc{display:flex;flex-direction:column;align-items:flex-start;gap:1px;width:100%;border:1px solid;border-radius:6px;padding:3px 5px;margin-bottom:3px;font:inherit;font-size:11.5px;text-align:left;cursor:pointer;line-height:1.25}
+div.tgc{cursor:default}.tgc span{font-size:10.5px;opacity:.85}
+.tgadd{width:100%;border:1px dashed #c4c4bc;border-radius:6px;background:transparent;color:#888;font:inherit;cursor:pointer;padding:1px 0}
+.ttup{display:flex;flex-direction:column;gap:8px;border:2px solid #f0d49a}
 </style>
 </head>
 <body>
@@ -806,7 +819,7 @@ const PILOT=!!window.__PILOT;
 const PILOTNOTE=PILOT&&!!window.__PILOTNOTE;
 const ISTEST=!!window.__ISTEST;
 const ONPILOT=location.pathname.includes('/pilot/');
-const VERSION='2.10.0-pilot';
+const VERSION='2.11.0-pilot';
 try{const ve=document.getElementById('ver');if(ve)ve.textContent='v'+VERSION}catch(e){}
 const COLLS=['branches','staff','children','grades','curriculum','topics','periods','breaks','resp','online','attendance','terms','clock','announce','requests','contacts','groups','papprove','mood','leavereq','incidents','maint','ibhide','tests','leave','holidays','entries','plans','signoffs','plocks','feedback','replies','log','stutests','kudos','wins','kidwins','stamps','wxmood','schoolhol','acks','lessons'];
 const S={settings:{}}; COLLS.forEach(c=>S[c]=[]);
@@ -1445,7 +1458,7 @@ function psSheet(){const s=ui.ps;if(!s)return '';const ds=weekDates(ui.ws),kids=
   <div class="row spread"><h3 style="margin:0">Add activity · ${esc(fmt(s.date))}</h3><button type="button" class="iconx" data-act="psclose" aria-label="Close">×</button></div>
   ${ui.isMgr?`<label class="fld"><span>Staff member</span><select id="tf-ps-staff">${opt('staff',s.staff,'Choose staff')}</select></label>`:''}${ISTEST?freeLine(busyList(sid,s.date)):''}${psLastWeek(s,sid)}
   <div class="pss"><div class="psl">Day</div><div class="chips">${ds.map(x=>chip('psday',x,esc(fmt(x).split(' ').slice(0,2).join(' ')),x===s.date)).join('')}</div></div>
-  <div class="pss"><div class="psl">1 · Time slot</div><div class="chips">${periodsSorted().map(x=>chip('psslot',x.id,esc(x.start?(x.start+(x.end?'–'+x.end:'')):(x.name||'Period'))+(used.has(x.id)?' <small>· used</small>':''),x.id===s.slot)).join('')}${chip('psslot','own','Own time',s.slot==='own')}</div>
+  <div class="pss"><div class="psl">1 · Time slot</div><div class="chips">${lesSlots(s.date,s.staff||sid).map(l=>chip('psslot','les:'+l.id,`${esc(l.start)}–${esc(l.end)} <small>· ${esc(l.title.slice(0,22))}</small>`,s.slot==='les:'+l.id)).join('')}${lesSlots(s.date,s.staff||sid).length?'':periodsSorted().map(x=>chip('psslot',x.id,esc(x.start?(x.start+(x.end?'–'+x.end:'')):(x.name||'Period'))+(used.has(x.id)?' <small>· used</small>':''),x.id===s.slot)).join('')}${chip('psslot','own','Own time',s.slot==='own')}</div>
   ${s.slot==='own'?`<div class="grid2"><label class="fld"><span>From</span><select id="tf-ps-start">${ISTEST?timeOptsB(s.start,'—',busyList(sid,s.date)):timeOpts(s.start,'—')}</select></label><label class="fld"><span>To</span><select id="tf-ps-end">${ISTEST?timeOptsB(s.end,'—',[],s.start):timeOpts(s.end,'—')}</select></label></div>`:''}</div>
   <div class="pss"><div class="psl">2 · Who</div>
     <div class="chips">${kids.length>1?chip('pswho','class',`Whole class <small>${kids.length}</small>`,s.who==='class'):''}${grps.map(g=>chip('pswho','g:'+g.id,`${esc(g.name)} <small>${(g.childIds||[]).length}</small>`,s.who==='g:'+g.id)).join('')}</div>
@@ -2339,12 +2352,109 @@ function lesTotals(ds){const sid=lesScope(),m={},tm={};ds.forEach(d=>lessonsFor(
    <div class="ptwrap"><table class="ptab"><thead><tr><th>Subject / programme</th><th>Facilitator</th><th class="num">Minutes</th><th class="num">Hours</th></tr></thead><tbody>${rows.map(([k,v])=>{const [t,w]=k.split('|');return `<tr><td>${esc(t)}</td><td>${esc(w)}</td><td class="num">${v}</td><td class="num">${hrs(v)}</td></tr>`}).join('')}</tbody></table></div>
    <div class="ptwrap"><table class="ptab"><thead><tr><th>Teacher</th><th class="num">Minutes</th><th class="num">Hours</th></tr></thead><tbody>${tr.map(([x,v],i)=>`<tr${i===tr.length-1?' class="pre"':''}><td>${esc(nm('staff',x))}</td><td class="num">${v}</td><td class="num">${hrs(v)}</td></tr>`).join('')}<tr class="tot"><td>Total timetable time</td><td class="num">${all}</td><td class="num">${hrs(all)}</td></tr></tbody></table></div>
    <p class="small muted" style="margin:0">Worked out from the class timetable. Breaks are not counted; shared lessons count once per teacher in the second table.</p></details>`}
-function classTTSetup(){const have=S.lessons.filter(l=>l.src===TT_CT.src),srcs={};S.lessons.forEach(l=>{(srcs[l.src||'']=srcs[l.src||'']||[]).push(l)});
+function classTTSetup(){const have=S.lessons.filter(l=>l.src===TT_CT.src),srcs=ttSrcs();
   let h=`<p class="muted small" style="margin:0">Weekly lessons that fill the teachers' timetable. They show on Today, Plan and Timetable without a Done button; teachers tap <b>Plan this lesson</b> to add what they'll do. Lessons skip public and school holidays.</p>`;
+  h+=`<div class="actions"><button type="button" class="btn primary sm" data-act="ttnew">+ New timetable</button><label class="btn sm">Upload Excel<input class="vh" type="file" accept=".xlsx,.xls" data-ttxl="1"></label><button type="button" class="btn sm" data-act="tttpl">Download template</button></div>`;
+  h+=ttUpPreview();if(ui.ttCopy)h+=ttCopyForm(ui.ttCopy);
   if(!have.length)h+=`<div class="banner info"><div class="row spread"><span class="small"><b>${esc(TT_CT.name)}</b> · ${TT_CT.lessons.length} lesson rows for Izelle, Anele and Nakiesa, ${esc(fmt(TT_CT.from))} – ${esc(fmt(TT_CT.to))}. Staff are matched by first name in Cape Town; anyone missing is added.</span><button class="btn primary sm" data-act="ttimport">Import timetable</button></div></div>`;
   Object.entries(srcs).forEach(([src,l])=>{const ls=l.filter(x=>x.kind!=='note'),f=ls[0]||l[0],cf=ui.confirmDel==='ctt'+src;
-    h+=`<div class="li"><div><b>${esc(f.ttname||'Class timetable')}</b><div class="small muted">${ls.length} lessons · ${esc(nm('branches',f.branchId))} · ${esc(fmt(f.from))} – ${esc(fmt(f.to))}</div></div><button class="btn sm danger" data-act="ttdel" data-src="${esc(src)}">${cf?'Tap again to delete':'Delete'}</button></div>`});
+    h+=`<div class="li"><div><b>${esc(f.ttname||'Class timetable')}</b><div class="small muted">${ls.length} lessons · ${esc(nm('branches',f.branchId))} · ${f.from?esc(fmt(f.from)+' '+f.from.slice(0,4)):'no dates yet'} – ${f.to?esc(fmt(f.to)+' '+f.to.slice(0,4)):''}</div></div><div class="row" style="gap:6px"><button class="btn sm" data-act="ttopen" data-src="${esc(src)}">${ui.ttEd===src?'Close':'Open'}</button><button class="btn sm" data-act="ttcopy" data-src="${esc(src)}">Copy</button><button class="btn sm danger" data-act="ttdel" data-src="${esc(src)}">${cf?'Tap again to delete':'Delete'}</button></div></div>${ui.ttEd===src?ttEditor(src):''}`});
+  if(ui.ttEd&&!srcs[ui.ttEd])h+=ttEditor(ui.ttEd);
   return h}
+
+/* ---------- class timetable builder, upload, template ---------- */
+const LKINDS=[['les','Lesson'],['extra','Extra-curricular'],['admin','Admin time'],['brk','Break']];
+const WD=['Mon','Tue','Wed','Thu','Fri'];
+function lesType(l){return l.kind==='brk'?'brk':l.color==='admin'?'admin':l.color==='purple'?'extra':'les'}
+function guessCol(t){t=String(t||'').toLowerCase();if(/break/.test(t))return 'grey';if(/admin/.test(t))return 'admin';if(/circle|register/.test(t))return 'yellow';if(/math/.test(t))return 'orange';if(/natural|technolog|science(?!s)/.test(t))return 'teal';if(/social|history|geograph/.test(t))return 'red';if(/\bems\b|economic/.test(t))return 'pink';if(/english|life orientation|\blo\b/.test(t))return 'blue';if(/afrikaans/.test(t))return 'green';if(/\bged\b/.test(t))return 'slate';return 'purple'}
+function ttSrcs(){const m={};S.lessons.forEach(l=>{const k=l.src||'_';(m[k]=m[k]||[]).push(l)});return m}
+function ttMeta(src){const l0=(ttSrcs()[src]||[])[0];if(!l0&&ui.ttNew&&ui.ttNew.src===src)return {...ui.ttNew};const l=l0||{};return {name:l.ttname||'Class timetable',branchId:l.branchId||'',from:l.from||'',to:l.to||''}}
+function chipsSel(act,list,sel){return list.map(([v,n])=>`<button type="button" class="chip${sel.includes(v)?' on':''}" data-act="${act}" data-v="${v}" aria-pressed="${sel.includes(v)}">${n}</button>`).join('')}
+function lesForm(){const f=ui.lesF;if(!f)return '';const m=ttMeta(f.src),st=sortByName('staff').filter(x=>!x.archived&&(ui.lfAll||!m.branchId||x.branchId===m.branchId));
+  return `<div class="card lesform"><div class="row spread"><b>${f.id?'Change lesson':'New lesson'}</b><button type="button" class="iconx" data-act="lesfx" aria-label="Close">×</button></div>
+   <label class="fld"><span>Subject or programme *</span><input type="text" id="lf-title" value="${esc(f.title||'')}" placeholder="e.g. Maths · Gr 4–11"></label>
+   <div class="pss"><div class="psl">Type</div><div class="chips">${chipsSel('lfkind',LKINDS,[f.type||'les'])}</div></div>
+   <div class="pss"><div class="psl">Teacher(s) *</div><div class="chips">${chipsSel('lfteach',st.map(x=>[x.id,esc(x.first||staffLabel(x))]),f.staffIds||[])}<button type="button" class="hlink" data-act="lfall">${ui.lfAll?'Only this branch':'Show all staff'}</button></div></div>
+   <div class="pss"><div class="psl">Days *</div><div class="chips">${chipsSel('lfday',WD.map((d,i)=>[String(i+1),d]),(f.days||[]).map(String))}<button type="button" class="hlink" data-act="lfdays">Mon–Fri</button></div></div>
+   <div class="grid2"><label class="fld"><span>From *</span><select id="lf-start">${timeOpts(f.start||'','Choose')}</select></label><label class="fld"><span>To *</span><select id="lf-end">${timeOpts(f.end||'','Choose')}</select></label></div>
+   <div class="pss"><div class="psl">Colour</div><div class="chips lcols">${Object.keys(LCOL).map(c=>`<button type="button" class="lcol${(f.color||guessCol(f.title))===c?' on':''}" data-act="lfcol" data-v="${c}" style="background:${LCOL[c][0]};border-color:${LCOL[c][1]}" aria-label="${c}"></button>`).join('')}</div></div>
+   <label class="fld"><span>Details (optional)</span><textarea id="lf-detail" rows="3" placeholder="e.g. Gr 7–9: Technology">${esc(f.detail||'')}</textarea></label>
+   ${ui.lfErr?`<div class="ferr">⚠ ${esc(ui.lfErr)}</div>`:''}
+   <div class="actions"><button type="button" class="btn primary" data-act="lessave">${f.id?'Save changes':'Add lesson'}</button>${f.id?`<button type="button" class="btn danger" data-act="lesdel">${ui.confirmDel==='les'+f.id?'Tap again to delete':'Delete lesson'}</button>`:''}<button type="button" class="btn" data-act="lesfx">Cancel</button></div></div>`}
+function lfGrab(){const f=ui.lesF;if(!f)return;const g=id=>document.getElementById(id);if(g('lf-title'))f.title=g('lf-title').value;if(g('lf-start'))f.start=g('lf-start').value;if(g('lf-end'))f.end=g('lf-end').value;if(g('lf-detail'))f.detail=g('lf-detail').value}
+function ttGrid(ls,editable){const slots=[...new Set(ls.filter(l=>l.kind!=='note').map(l=>l.start+'|'+l.end))].sort();
+  let g=`<div class="ttgw"><table class="ttg"><thead><tr><th>Time</th>${WD.map(d=>`<th>${d}</th>`).join('')}</tr></thead><tbody>`;
+  slots.forEach(sl=>{const [a,b]=sl.split('|');g+=`<tr><th>${esc(a)}<br><small>${esc(b)}</small></th>`;for(let d=1;d<=5;d++){const here=ls.filter(l=>l.kind!=='note'&&l.start===a&&l.end===b&&(l.days||[]).includes(d));
+    g+=`<td>${here.map(l=>{const [bg,fg]=LCOL[l.color]||LCOL.grey;return `<${editable?`button type="button" data-act="lesedit" data-id="${l.id}"`:'div'} class="tgc" style="background:${bg};color:${fg};border-color:${fg}55"><b>${esc(l.title)}</b><span>${(l.staffIds||[]).map(x=>esc((byId('staff',x)||{}).first||nm('staff',x))).join(' & ')||(l.who||[]).map(esc).join(' & ')}</span></${editable?'button':'div'}>`}).join('')}${editable?`<button type="button" class="tgadd" data-act="lesnew" data-d="${d}" data-s="${a}" data-e="${b}" aria-label="Add a lesson ${WD[d-1]} ${a}">+</button>`:''}</td>`}g+='</tr>'});
+  return g+`</tbody></table></div>`}
+function ttEditor(src){const ls=(ttSrcs()[src]||[]),m=ttMeta(src),notes=ls.filter(l=>l.kind==='note');
+  return `<div class="card tted"><div class="row spread"><b>${esc(m.name)}</b><button type="button" class="iconx" data-act="ttclose" aria-label="Close">×</button></div>
+   <div class="grid2"><label class="fld"><span>Name</span><input type="text" id="tm-name" value="${esc(m.name)}"></label><label class="fld"><span>Branch</span><select id="tm-br">${opt('branches',m.branchId,'All branches')}</select></label>
+   <label class="fld"><span>First day</span><input type="date" id="tm-from" value="${esc(m.from)}"></label><label class="fld"><span>Last day</span><input type="date" id="tm-to" value="${esc(m.to)}"></label></div>
+   <div class="actions"><button type="button" class="btn sm" data-act="ttmeta">Save name, branch and dates</button><button type="button" class="btn sm" data-act="lesnew" data-d="" data-s="" data-e="">+ Add a lesson at a new time</button></div>
+   ${lesForm()}
+   <p class="small muted" style="margin:0">Tap a lesson to change or delete it. Tap <b>+</b> in a slot to add one there.</p>
+   ${ls.filter(l=>l.kind!=='note').length?ttGrid(ls,true):'<div class="empty small">No lessons yet. Tap "+ Add a lesson at a new time".</div>'}
+   <div class="pss"><div class="psl">Timetable notes</div>${notes.map(n=>`<div class="li"><span class="small">${esc(n.title)}</span><button type="button" class="btn xs danger" data-act="ttnotedel" data-id="${n.id}">${ui.confirmDel==='tn'+n.id?'Tap again':'Delete'}</button></div>`).join('')}
+   <div class="row" style="gap:6px"><input type="text" id="tm-note" placeholder="Add a note for staff, e.g. Eisteddfod in Term 1 and 3" style="flex:1"><button type="button" class="btn sm" data-act="ttnoteadd">Add</button></div></div></div>`}
+function ttCopyForm(src){const m=ttMeta(src);return `<div class="card"><b>Copy “${esc(m.name)}”</b><p class="small muted" style="margin:0">Makes a new timetable with the same lessons. Change the branch, dates and teachers afterwards.</p>
+  <div class="grid2"><label class="fld"><span>New name</span><input type="text" id="tc-name" value="${esc(m.name.replace(/Term \d/,x=>'Term '+(Number(x.slice(5))+1)))}"></label><label class="fld"><span>Branch</span><select id="tc-br">${opt('branches',m.branchId,'All branches')}</select></label>
+  <label class="fld"><span>First day</span><input type="date" id="tc-from" value=""></label><label class="fld"><span>Last day</span><input type="date" id="tc-to" value=""></label></div>
+  <div class="actions"><button type="button" class="btn primary" data-act="ttcopygo" data-src="${esc(src)}">Make the copy</button><button type="button" class="btn" data-act="ttcopyx">Cancel</button></div></div>`}
+function ttUpPreview(){const u=ui.ttUp;if(!u)return '';const st=sortByName('staff').filter(x=>!x.archived);
+  return `<div class="card ttup"><div class="row spread"><b>Check the upload · ${esc(u.file)}</b><button type="button" class="iconx" data-act="ttupx" aria-label="Close">×</button></div>
+   <p class="small muted" style="margin:0">Nothing is saved yet. Check the teachers and the grid, then tap Save.</p>
+   <div class="pss"><div class="psl">Teachers found</div>${u.names.map((n,i)=>`<label class="fld"><span>“${esc(n)}”</span><select id="tu-t${i}"><option value="">— skip —</option>${st.map(x=>`<option value="${x.id}"${u.map[n]===x.id?' selected':''}>${esc(staffLabel(x))}</option>`).join('')}<option value="__new"${!u.map[n]?' selected':''}>+ Add “${esc(n)}” as new staff</option></select></label>`).join('')}</div>
+   <div class="grid2"><label class="fld"><span>Name</span><input type="text" id="tu-name" value="${esc(u.name)}"></label><label class="fld"><span>Branch</span><select id="tu-br">${opt('branches',u.branchId||'','Choose branch')}</select></label>
+   <label class="fld"><span>First day</span><input type="date" id="tu-from" value="${esc(u.from||'')}"></label><label class="fld"><span>Last day</span><input type="date" id="tu-to" value="${esc(u.to||'')}"></label></div>
+   ${u.issues.length?`<div class="banner warnb small"><b>Please check (${u.issues.length})</b><br>${u.issues.slice(0,8).map(esc).join('<br>')}${u.issues.length>8?'<br>…':''}</div>`:'<div class="small ok">✓ Everything was read.</div>'}
+   <div class="small muted">${u.lessons.length} lesson rows · ${u.notes.length} note${u.notes.length===1?'':'s'}</div>
+   ${ttGrid(u.lessons,false)}
+   ${u.notes.length?`<div class="small">${u.notes.map(n=>'📌 '+esc(n)).join('<br>')}</div>`:''}
+   <div class="actions"><button type="button" class="btn primary" data-act="ttupsave">Save timetable</button><button type="button" class="btn" data-act="ttupx">Cancel</button></div></div>`}
+const tcase=t=>String(t||'').replace(/\b([A-Z]{3,})\b/g,w=>/^(GED|EMS|CAPS|NFB|NS|LO)$/.test(w)?w:w[0]+w.slice(1).toLowerCase());
+function ttParse(wb,file){const issues=[],names=[],raw=[],notes=[];const timeRe=/(\d{1,2})[:h.](\d{2})\s*[–\-—to]+\s*(\d{1,2})[:h.](\d{2})/;
+  const staffFirst=liveStaff().map(x=>[x.id,(x.first||staffLabel(x)||'').trim().split(/\s+/)[0]]).filter(x=>x[1]);
+  const findStaff=n=>{n=String(n||'').trim().toLowerCase();const m=staffFirst.find(([,f])=>f.toLowerCase()===n)||staffFirst.find(([,f])=>f.toLowerCase().startsWith(n)||n.startsWith(f.toLowerCase()));return m?m[0]:''};
+  const sheets=wb.SheetNames.map(nm=>{const ws=wb.Sheets[nm],aoa=XLSX.utils.sheet_to_json(ws,{header:1,raw:false,defval:''});return {nm,ws,aoa}});
+  const hasDays=a=>a.slice(0,5).some(r=>r.some(c=>/^mon/i.test(String(c).trim())));
+  const tSheets=sheets.filter(x=>hasDays(x.aoa)&&/teacher|juf|tannie|meneer|mr|mrs|ms|^\w+$/i.test(x.nm)&&!/week|overview|all|time totals|summary/i.test(x.nm));
+  const overview=sheets.filter(x=>hasDays(x.aoa)&&!tSheets.includes(x));
+  const use=tSheets.length?tSheets:overview;
+  const addName=n=>{n=n.trim();if(n&&!names.includes(n))names.push(n);return n};
+  use.forEach(sh=>{const a=sh.aoa,hr=a.findIndex(r=>r.some(c=>/^mon/i.test(String(c).trim())));if(hr<0)return;const cols=[];a[hr].forEach((c,i)=>{const t=String(c).trim().toLowerCase();['mon','tue','wed','thu','fri'].forEach((d,di)=>{if(t.startsWith(d))cols[di]=i})});
+    if(cols.filter(x=>x!=null).length<5)issues.push(`Sheet “${sh.nm}”: not all of Monday–Friday found in the header.`);
+    const tname=tSheets.length?addName(sh.nm.replace(/^(teacher|juf|tannie|meneer|mrs?|ms)\.?\s+/i,'')):'';
+    const merges=sh.ws['!merges']||[];
+    for(let r=hr+1;r<a.length;r++){const row=a[r],t0=String(row[0]||'').trim(),tm=t0.match(timeRe);
+      if(!tm){const txt=row.filter(Boolean).join(' ').trim();if(txt&&txt.length>25&&!/colour key/i.test(txt)){const n=txt.replace(/^notes?:\s*/i,'');notes.push(n.charAt(0).toUpperCase()+n.slice(1))};continue}
+      const st=String(tm[1]).padStart(2,'0')+':'+tm[2],en=String(tm[3]).padStart(2,'0')+':'+tm[4];
+      for(let di=0;di<5;di++){const ci=cols[di];if(ci==null)continue;let v=String(row[ci]||'').trim();
+        if(!v){const mg=merges.find(m=>m.s.r===r&&m.e.r>=r&&m.s.c<=ci&&m.e.c>=ci&&m.s.c!==ci);if(mg)v=String(row[mg.s.c]||'').trim()}
+        if(!v)continue;const lines=v.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+        let title=lines[0],detail=lines.slice(1);const who=tname?[tname]:[];
+        const m1=title.match(/\((?:with\s+)?([^)]+)\)\s*$/i);if(m1){m1[1].split(/\s*(?:&|,|and|en)\s*/i).forEach(n=>who.push(addName(n)));title=title.slice(0,m1.index).trim()}
+        detail=detail.filter(l=>{const m2=l.match(/^(.*?)\s*\(([^)]+)\)\s*$/);if(!tname&&m2&&/^[A-Z]/.test(m2[2])){raw.push({day:di+1,start:st,end:en,title:tcase(m2[1].replace(/:$/,'')),detail:'',who:m2[2].split(/\s*(?:&|,|and|en)\s*/i).map(addName)});return false}
+          const m3=l.match(/^([A-Z][a-z]+):\s*admin time$/i);if(!tname&&m3){raw.push({day:di+1,start:st,end:en,title:'Admin time',detail:'',who:[addName(m3[1])]});return false}return true});
+        title=tcase(title.replace(/,\s*whole group$/i,' · whole group').replace(/\s+–\s+/,' – '));
+        if(!who.length&&!/^break$/i.test(title))issues.push(`${WD[di]} ${st}: “${title}” has no teacher.`);
+        raw.push({day:di+1,start:st,end:en,title,detail:detail.join('\n'),who})}}});
+  const key=x=>x.start+'|'+x.end+'|'+x.title.toLowerCase().replace(/[^a-z0-9]/g,'');const byDay={};
+  raw.forEach(x=>{const k=x.day+'|'+key(x);const o=byDay[k];if(o){x.who.forEach(w=>{if(!o.who.includes(w))o.who.push(w)});if(!o.detail&&x.detail)o.detail=x.detail}else byDay[k]={...x,who:[...x.who]}});
+  const comb={};Object.values(byDay).forEach(x=>{const k=key(x)+'|'+[...x.who].sort().join(',')+'|'+x.detail;if(comb[k])comb[k].days.push(x.day);else comb[k]={...x,days:[x.day]}});
+  const lessons=Object.values(comb).map((x,i)=>({id:'up'+i,kind:/^break$/i.test(x.title)?'brk':'les',title:/^break$/i.test(x.title)?'Break':x.title,detail:x.detail,days:x.days.sort(),start:x.start,end:x.end,color:guessCol(x.title),who:x.who}));
+  if(!lessons.length)issues.unshift('No lessons found. The first column needs times like 08:15–09:15 and the top row Monday to Friday.');
+  const map={};names.forEach(n=>map[n]=findStaff(n));names.filter(n=>!map[n]).forEach(n=>issues.push(`Teacher “${n}” is not in the staff list: choose who it is, or add them as new staff.`));
+  const br=(S.branches.find(b=>!b.archived&&file.toLowerCase().includes((b.name||'~').toLowerCase().split(' ')[0]))||{}).id||'';
+  return {file,lessons,notes:[...new Set(notes)],issues,names,map,name:file.replace(/\.xlsx?$/i,'').replace(/[_-]+/g,' ').trim(),branchId:br,from:'',to:''}}
+function ttTemplate(){const wb=XLSX.utils.book_new();const H=['Time','Monday','Tuesday','Wednesday','Thursday','Friday'];
+  const rows=[H,['08:00–08:15','Morning circle (with Second Teacher)','','','',''],['08:15–09:15','Maths – Gr 4–7\nGr 7: own book','English','Maths – Gr 4–7','English','Maths – Gr 4–7'],['09:15–09:45','BREAK','','','',''],['09:45–10:45','','','','',''],['10:45–11:00','BREAK','','','',''],['11:00–11:30','','','','',''],['11:30–12:15','Art (with Second Teacher)','','','',''],[],['Note: put any notes for staff on their own row below the timetable, like this one.']];
+  const ws=XLSX.utils.aoa_to_sheet(rows);ws['!merges']=[{s:{r:3,c:1},e:{r:3,c:5}},{s:{r:5,c:1},e:{r:5,c:5}}];ws['!cols']=[{wch:13},{wch:28},{wch:28},{wch:28},{wch:28},{wch:28}];
+  XLSX.utils.book_append_sheet(wb,ws,'Teacher Firstname');
+  const help=[['How to fill in this timetable'],['1. Make one tab per teacher and name it "Teacher" + their first name, e.g. Teacher Izelle. Copy this tab for each teacher.'],['2. Column A: the time as 08:15–09:15. Row 1: Monday to Friday.'],['3. First line in a cell = the subject. Extra lines = details (grades, books).'],['4. Shared lessons: add (with Name) at the end, e.g. Art (with Anele). The app joins them into one lesson.'],['5. Breaks: type BREAK under Monday and merge the cells across to Friday.'],['6. Empty cell = nothing at that time.'],['7. In Staff Desk: Setup → Class timetable → Upload Excel. You can check everything before it is saved.']];
+  const hs=XLSX.utils.aoa_to_sheet(help);hs['!cols']=[{wch:110}];XLSX.utils.book_append_sheet(wb,hs,'How to fill in');
+  return new Uint8Array(XLSX.write(wb,{type:'array',bookType:'xlsx'}))}
+function lesSlots(d,sid){return sid?lessonsFor(d,sid).filter(l=>l.kind==='les'):[]}
 function homeTail(d){if(!ISTEST)return '';let h=coverBtn(d)?`<div class="funrow">${coverBtn(d)}</div>`:'';
   if(!fun())return h;
   const parts=[[kudoCards(),'high-fives'],[wxCard(),'your week'],[starCard(),'star of the month'],[kidWinCard(d),'kid wins'],[mysteryCard(),'mystery colleague'],[winsCard(),'wins']].filter(x=>x[0]);
@@ -3156,7 +3266,7 @@ const acts={
   psopen:b=>{if(ISTEST)ui.fltOpen=false;psInit(b.dataset.d||plDaySel(),b.dataset.slot||'');render()},
   psclose:()=>{ui.ps=null;ui.clash=null;render()},
   psday:b=>{psGrab();ui.ps.date=b.dataset.v;ui.clash=null;render()},
-  psslot:b=>{psGrab();const s=ui.ps,v=b.dataset.v;s.slot=s.slot===v?'':v;const p=byId('periods',v);if(p){s.start=p.start||'';s.end=p.end||''}ui.clash=null;render()},
+  psslot:b=>{psGrab();const s=ui.ps,v=b.dataset.v;s.slot=s.slot===v?'':v;const p=byId('periods',v),lz=v.startsWith('les:')&&byId('lessons',v.slice(4));if(p){s.start=p.start||'';s.end=p.end||''}if(lz){s.start=lz.start;s.end=lz.end;if(!s.text&&!s.topicId)s.lessonTitle=lz.title}ui.clash=null;render()},
   pswho:b=>{psGrab();const s=ui.ps;s.who=s.who===b.dataset.v?'':b.dataset.v;if(s.who)s.kids=[];render()},
   pskid:b=>{psGrab();const s=ui.ps,cur=psKids(),id=b.dataset.v;s.who='';s.kids=cur.includes(id)?cur.filter(x=>x!==id):[...cur,id];render()},
   pstopic:b=>{psGrab();const s=ui.ps,t=byId('topics',b.dataset.v);if(!t||s.topicId===t.id){s.topicId='';s.curriculumId=''}else{s.topicId=t.id;s.curriculumId=t.subjectId||''}render()},
@@ -3171,7 +3281,7 @@ const acts={
     const kids=psKids();if(!kids.length){psErr('Choose who it is for.');return}
     if(!s.text&&!s.topicId){psErr('Choose or type the activity.');return}
     const per=s.slot!=='own'?byId('periods',s.slot):null;
-    const d={staffId,date:s.date,session:'',periodId:per?per.id:'',start:per?per.start||'':s.start,end:per?per.end||'':s.end,text:(s.text||'').trim()||tName(s.topicId),
+    const d={staffId,date:s.date,session:'',lessonId:String(s.slot||'').startsWith('les:')?s.slot.slice(4):'',periodId:per?per.id:'',start:per?per.start||'':s.start,end:per?per.end||'':s.end,text:(s.text||'').trim()||tName(s.topicId),
       childIds:kids,childId:kids.length===1?kids[0]:'',groupId:s.who.startsWith('g:')?s.who.slice(2):'',wholeClass:s.who==='class',gradeId:'',curriculumId:s.curriculumId,topicId:s.topicId,
       done:false,photos:[],by:ui.me||'manager',updated:new Date().toISOString()};
     if(PILOTNOTE&&s.isTest&&(!d.start||!d.end)){psErr(d.start?'Add an end time · a test needs one.':'Add a start and end time · a test needs both.');return}
@@ -3406,6 +3516,41 @@ const acts={
   noatog:()=>{ui.noaOpen=!ui.noaOpen;render()},
   ackgot:async b=>{const k=b.dataset.k;if(!ui.me)return;const id=ackId(ui.me,k),d={sid:ui.me,key:k,at:new Date().toISOString()};S.acks=[...S.acks.filter(x=>x.id!==id),{id,...d}];ntcModalFill();await put('acks',id,d);render();ntcModalFill()},
   ackann:async b=>{const a=byId('announce',b.dataset.id);if(!a||!ui.me)return;const {id,...rest}=a;a.reads={...(a.reads||{}),[ui.me]:new Date().toISOString()};ntcModalFill();await put('announce',id,{...rest,reads:a.reads});render();ntcModalFill()},
+  ttnew:()=>{const src='tt'+Date.now().toString(36);ui.ttEd=src;ui.ttNew={src,name:'New timetable',branchId:ui.f.branch||'',from:'',to:''};ui.lesF={src,type:'les',days:[],staffIds:[]};render()},
+  ttopen:b=>{ui.ttEd=ui.ttEd===b.dataset.src?null:b.dataset.src;ui.lesF=null;render()},
+  ttclose:()=>{ui.ttEd=null;ui.lesF=null;render()},
+  ttmeta:async()=>{const src=ui.ttEd,ls=(ttSrcs()[src]||[]),d={ttname:val('tm-name')||'Class timetable',branchId:val('tm-br'),from:val('tm-from'),to:val('tm-to')};if(d.from&&d.to&&d.to<d.from){toast('The last day must be after the first day.');return}
+    if(ui.ttNew&&ui.ttNew.src===src)Object.assign(ui.ttNew,{name:d.ttname,branchId:d.branchId,from:d.from,to:d.to});for(const l of ls){const {id,...r}=l;await put('lessons',id,{...r,...d})}render();toast(ls.length?'Saved for all lessons':'Saved · now add lessons')},
+  lesnew:b=>{const d=b.dataset.d;ui.lesF={src:ui.ttEd,type:'les',days:d?[Number(d)]:[],start:b.dataset.s||'',end:b.dataset.e||'',staffIds:[],title:'',detail:''};ui.lfErr='';render();setTimeout(()=>document.querySelector('.lesform')?.scrollIntoView({block:'start',behavior:'smooth'}),50)},
+  lesedit:b=>{const l=byId('lessons',b.dataset.id);if(!l)return;ui.lesF={id:l.id,src:l.src||'_',type:lesType(l),days:[...(l.days||[])],start:l.start,end:l.end,staffIds:[...(l.staffIds||[])],title:l.title,detail:l.detail||'',color:l.color};ui.lfErr='';render();setTimeout(()=>document.querySelector('.lesform')?.scrollIntoView({block:'start',behavior:'smooth'}),50)},
+  lesfx:()=>{ui.lesF=null;render()},
+  lfkind:b=>{lfGrab();const f=ui.lesF;f.type=b.dataset.v;if(f.type==='brk'){f.color='grey';if(!f.title)f.title='Break'}else if(f.type==='admin'){f.color='admin';if(!f.title)f.title='Admin time'}else if(f.type==='extra')f.color='purple';else if(['grey','admin','purple'].includes(f.color))f.color=guessCol(f.title);render()},
+  lfteach:b=>{lfGrab();const f=ui.lesF,v=b.dataset.v;f.staffIds=f.staffIds.includes(v)?f.staffIds.filter(x=>x!==v):[...f.staffIds,v];render()},
+  lfall:()=>{lfGrab();ui.lfAll=!ui.lfAll;render()},
+  lfday:b=>{lfGrab();const f=ui.lesF,v=Number(b.dataset.v);f.days=f.days.includes(v)?f.days.filter(x=>x!==v):[...f.days,v].sort();render()},
+  lfdays:()=>{lfGrab();ui.lesF.days=[1,2,3,4,5];render()},
+  lfcol:b=>{lfGrab();ui.lesF.color=b.dataset.v;render()},
+  lessave:async()=>{lfGrab();const f=ui.lesF;ui.lfErr='';const m=ui.ttNew&&ui.ttNew.src===f.src?{name:ui.ttNew.name,branchId:ui.ttNew.branchId,from:ui.ttNew.from,to:ui.ttNew.to}:ttMeta(f.src);
+    const err=!f.title.trim()?'Type the subject or programme.':f.type!=='brk'&&!f.staffIds.length?'Choose at least one teacher.':!f.days.length?'Choose the day(s).':!f.start||!f.end?'Choose the start and end time.':f.end<=f.start?'The lesson must end after it starts.':'';
+    if(err){ui.lfErr=err;render();return}
+    const d={kind:f.type==='brk'?'brk':'les',title:f.title.trim(),detail:(f.detail||'').trim(),days:f.days,start:f.start,end:f.end,color:f.color||(f.type==='admin'?'admin':f.type==='extra'?'purple':guessCol(f.title)),staffIds:f.staffIds,branchId:m.branchId||'',from:m.from||'',to:m.to||'',src:f.src,ttname:m.name||'Class timetable'};
+    await put('lessons',f.id||newId(),d);logAct(`${f.id?'Changed':'Added'} timetable lesson ${d.title}`);ui.lesF=null;render();toast(f.id?'Lesson saved':'Lesson added'+(m.from?'':' · set the first and last day above'))},
+  lesdel:async()=>{const f=ui.lesF;if(ui.confirmDel!=='les'+f.id){ui.confirmDel='les'+f.id;render();return}ui.confirmDel=null;await remove('lessons',f.id);ui.lesF=null;render();toast('Lesson deleted')},
+  ttnoteadd:async()=>{const t=val('tm-note').trim();if(!t){toast('Type the note first.');return}const m=ttMeta(ui.ttEd);await put('lessons',newId(),{kind:'note',title:t,branchId:m.branchId,from:m.from,to:m.to,src:ui.ttEd,ttname:m.name});ui.clear.add('tm-note');render()},
+  ttnotedel:async b=>{const id=b.dataset.id;if(ui.confirmDel!=='tn'+id){ui.confirmDel='tn'+id;render();return}ui.confirmDel=null;await remove('lessons',id);render()},
+  ttcopy:b=>{ui.ttCopy=ui.ttCopy===b.dataset.src?null:b.dataset.src;render()},
+  ttcopyx:()=>{ui.ttCopy=null;render()},
+  ttcopygo:async b=>{const src=b.dataset.src,ls=ttSrcs()[src]||[],nsrc='tt'+Date.now().toString(36),d={ttname:val('tc-name')||'Copy',branchId:val('tc-br'),from:val('tc-from'),to:val('tc-to')};if(!d.from||!d.to){toast('Choose the first and last day.');return}if(d.to<d.from){toast('The last day must be after the first day.');return}
+    toast('Copying…');for(const l of ls){const {id,...r}=l;await put('lessons',newId(),{...r,...d,src:nsrc})}logAct(`Copied timetable to ${d.ttname}`);ui.ttCopy=null;ui.ttEd=nsrc;render();toast(`Copied ${ls.length} rows`)},
+  tttpl:async()=>{if(typeof XLSX==='undefined'){toast('Excel could not load. Check your connection.');return}await save('Staff-Desk-timetable-template.xlsx',ttTemplate())},
+  ttupx:()=>{ui.ttUp=null;render()},
+  ttupsave:async()=>{const u=ui.ttUp;if(!u)return;const d={ttname:val('tu-name')||'Class timetable',branchId:val('tu-br'),from:val('tu-from'),to:val('tu-to')};
+    if(!d.branchId){toast('Choose the branch.');return}if(!d.from||!d.to){toast('Choose the first and last day.');return}if(d.to<d.from){toast('The last day must be after the first day.');return}
+    const map={},added=[];for(let i=0;i<u.names.length;i++){const n=u.names[i],v=val('tu-t'+i);if(v==='__new'){const id=newId(),first=n.split(/\s+/)[0];await put('staff',id,{name:n,first,branchId:d.branchId});S.staff=[...S.staff,{id,name:n,first,branchId:d.branchId}];map[n]=id;added.push(n)}else map[n]=v}
+    const src='up'+Date.now().toString(36);let n=0;toast('Saving the timetable…');
+    for(const l of u.lessons){const ids=[...new Set(l.who.map(w=>map[w]).filter(Boolean))];if(l.kind!=='brk'&&!ids.length)continue;await put('lessons',newId(),{kind:l.kind,title:l.title,detail:l.detail,days:l.days,start:l.start,end:l.end,color:l.color,staffIds:ids,branchId:d.branchId,from:d.from,to:d.to,src,ttname:d.ttname});n++}
+    for(const t of u.notes)await put('lessons',newId(),{kind:'note',title:t,branchId:d.branchId,from:d.from,to:d.to,src,ttname:d.ttname});
+    logAct(`Uploaded timetable ${d.ttname} (${n} rows)`);ui.ttUp=null;ui.ttEd=src;render();toast(`Saved ${n} lesson rows${added.length?' · added staff: '+added.join(', '):''}`)},
   ttimport:async()=>{if(!ui.isMgr)return;if(S.lessons.some(l=>l.src===TT_CT.src)){toast('This timetable is already imported.');return}
     toast('Importing the timetable…');let br=S.branches.find(b=>!b.archived&&/cape/i.test(b.name||''));
     if(!br){const id=newId();br={id,name:'Cape Town',country:'ZA'};await put('branches',id,{name:'Cape Town',country:'ZA'});S.branches=[...S.branches,br]}
@@ -3415,7 +3560,7 @@ const acts={
     for(const t of TT_CT.notes)await put('lessons',newId(),{kind:'note',title:t,branchId:br.id,from:TT_CT.from,to:TT_CT.to,src:TT_CT.src,ttname:TT_CT.name});
     logAct(`Imported ${TT_CT.name} (${n} lesson rows)`);render();toast(`Imported ${n} lesson rows${added.length?' · added staff: '+added.join(', '):''}`)},
   ttdel:async b=>{const src=b.dataset.src;if(ui.confirmDel!=='ctt'+src){ui.confirmDel='ctt'+src;render();return}ui.confirmDel=null;const l=S.lessons.filter(x=>(x.src||'')===src);for(const x of l)await remove('lessons',x.id);logAct(`Deleted class timetable (${l.length} rows)`);render();toast('Timetable deleted')},
-  lesplan:b=>{const l=byId('lessons',b.dataset.id);if(!l)return;if(ISTEST)ui.fltOpen=false;psInit(b.dataset.d,'');Object.assign(ui.ps,{slot:'own',start:l.start,end:l.end,text:'',staff:ui.isMgr?((l.staffIds||[])[0]||''):ui.me});ui.ttLes=null;if(ui.tab!=='plan'){ui.tab='plan';ui.day=b.dataset.d}render()},
+  lesplan:b=>{const l=byId('lessons',b.dataset.id);if(!l)return;if(ISTEST)ui.fltOpen=false;psInit(b.dataset.d,'');Object.assign(ui.ps,{slot:'les:'+l.id,start:l.start,end:l.end,text:'',staff:ui.isMgr?((l.staffIds||[])[0]||''):ui.me});ui.ttLes=null;if(ui.tab!=='plan'){ui.tab='plan';ui.day=b.dataset.d}render()},
   ttles:b=>{const id=b.dataset.id;ui.ttLes=ui.ttLes&&ui.ttLes.id===id?null:{id,d:b.dataset.ed};ui.ttGrp=null;render();if(ui.ttLes)window.scrollTo({top:0,behavior:'smooth'})},
   lntog:()=>{ui.lnOpen=!ui.lnOpen;render()},
   lttog:e=>{ui.ltOpen=!ui.ltOpen},
@@ -3480,6 +3625,7 @@ document.addEventListener('change',e=>{const t=e.target;
   if(t.dataset.ptick){const p=byId('plans',t.dataset.ptick);if(!p)return;const {id,...rest}=p;p.done=t.checked;putx('plans',id,{...rest,done:t.checked});checkPlanDone(p.staffId,p.date);render();return}
   if(t.dataset.photo&&t.files&&t.files[0]){addPhoto('entry',t.dataset.photo,t.files[0]);return}
   if(t.dataset.pphoto&&t.files&&t.files[0]){addPhoto('plan',t.dataset.pphoto,t.files[0]);return}
+  if(t.dataset.ttxl&&t.files&&t.files[0]){const f=t.files[0];if(typeof XLSX==='undefined'){toast('Excel could not load. Check your connection.');return}const fr=new FileReader();fr.onload=()=>{try{const wb=XLSX.read(new Uint8Array(fr.result),{type:'array'});ui.ttUp=ttParse(wb,f.name);ui.ttEd=null;ui.lesF=null;render();setTimeout(()=>document.querySelector('.ttup')?.scrollIntoView({block:'start',behavior:'smooth'}),60)}catch(x){console.warn(x);toast('That file could not be read as an Excel timetable.')}};fr.readAsArrayBuffer(f);t.value='';return}
   if(t.dataset.import&&t.files&&t.files[0]){const fr=new FileReader();fr.onload=()=>{try{const o=JSON.parse(fr.result);if(o.app!=='aldeia-staff-desk'||!o.data)throw 0;ui.importData=o;ui.open.add('BACKUP');render()}catch(x){toast('That file is not an Aldeia Staff Desk backup.')}};fr.readAsText(t.files[0]);t.value='';return}
   if(t.name==='rf-recur'){syncRecur();return}
   if(t.id==='tf-echild'){const c=byId('children',t.value),g=document.getElementById('tf-egrade');if(c&&g&&c.gradeId)g.value=c.gradeId;return}
