@@ -790,6 +790,9 @@ div.tgc{cursor:default}.tgc span{font-size:10.5px;opacity:.85}
 .ntfrow{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#eef6fb;border:1px solid #cfe3ef;border-radius:12px;padding:8px 11px;font-size:13px}
 .ntfrow.on{background:#eef6ee;border-color:#c6e0c6}.ntfrow.off{background:#fdf2f1;border-color:#f0c9c4}
 .ntfslim{display:flex;align-items:center;gap:4px;margin:0 0 8px}.ntfslim .ntfrow{flex:1}
+
+.tsheet{display:flex;flex-direction:column;gap:10px}
+.tdet{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px}.tdet>div{display:flex;flex-direction:column;gap:1px}
 </style>
 </head>
 <body>
@@ -842,7 +845,7 @@ const PILOT=!!window.__PILOT;
 const PILOTNOTE=PILOT&&!!window.__PILOTNOTE;
 const ISTEST=!!window.__ISTEST;
 const ONPILOT=location.pathname.includes('/pilot/');
-const VERSION='2.14.2-pilot';
+const VERSION='2.15.0-pilot';
 try{const ve=document.getElementById('ver');if(ve)ve.textContent='v'+VERSION}catch(e){}
 const COLLS=['branches','staff','children','grades','curriculum','topics','periods','breaks','resp','online','attendance','terms','clock','announce','requests','contacts','groups','papprove','mood','leavereq','incidents','maint','ibhide','tests','leave','holidays','entries','plans','signoffs','plocks','feedback','replies','log','stutests','kudos','wins','kidwins','stamps','wxmood','schoolhol','acks','lessons'];
 const S={settings:{}}; COLLS.forEach(c=>S[c]=[]);
@@ -1122,7 +1125,7 @@ function render(){
     if(PILOT&&signedIn()&&ui.tab!=='home'&&!navigator.onLine) h+=`<div class="banner"><b>You're offline</b><span class="small">Changes are saved on this phone and sent when you're back online.</span></div>`;
     if(ui.viewing) h+=`<div class="banner" style="background:var(--accent-soft)"><div class="row spread"><b>Viewing as ${esc(nm('staff',ui.me))}</b><button class="btn sm primary" data-act="viewexit">Back to my view</button></div></div>`;
     if(!signedIn()) h+=vGate(); else {if(ui.acct)h+=acctCard(); if(PILOTNOTE&&['reg','time','inc'].includes(ui.tab))h+=`<div class="qtop">${qBar(ui.tab)}</div>`; h+=VIEWS[ui.tab]();}
-    panel.innerHTML=h;
+    panel.innerHTML=h+(PILOTNOTE?testSheet():'');
     setTimeout(PILOTNOTE?()=>{if(!ntcModal())ydayModal()}:ydayModal,0);setTimeout(handleClock,0);
     for(const id in saved){if([...ui.clear].some(p=>id.startsWith(p)))continue;const el=document.getElementById(id);if(!el)continue;
       if(el.type==='checkbox'||el.type==='radio')el.checked=saved[id];else el.value=saved[id]}
@@ -1601,7 +1604,7 @@ function testBars(){const t=todayIso();
   const list=ui.isMgr?S.tests.filter(x=>x.date&&x.date>=t&&daysBetween(t,x.date)<=(Number(x.lead)||3)&&(!ui.f.branch||!x.branchId||x.branchId===ui.f.branch)).sort((a,b)=>a.date.localeCompare(b.date)):(ui.me?testsFor(ui.me):[]);
   return list.slice(0,4).map(x=>{const d=daysBetween(t,x.date),when=d===0?'Today':d===1?'Tomorrow':'In '+d+' days';
     const what=[tName(x.topicId)||x.title||'Test',x.childId&&nm('children',x.childId),ui.isMgr&&x.staffId&&nm('staff',x.staffId)].filter(Boolean).map(esc).join(' · ');
-    return `<button class="hal hal-test" data-act="pltest" data-d="${x.date}"><span class="tico" aria-hidden="true">✎</span><span class="hal-t"><b>Test ${when.toLowerCase()} · ${esc(fmt(x.date))}${x.time?' at '+esc(x.time):''}</b><span>${what}${ui.isMgr?(()=>{const a=testAud(x),n=a.filter(s=>byId('acks',ackId(s.id,'test_'+x.id))).length;return a.length?` · seen ${n}/${a.length}`:''})():''}</span></span></button>`}).join('')}
+    return `<button class="hal hal-test" data-act="${PILOTNOTE?'ntest':'pltest'}" data-id="${x.id}" data-d="${x.date}"><span class="tico" aria-hidden="true">✎</span><span class="hal-t"><b>Test ${when.toLowerCase()} · ${esc(fmt(x.date))}${x.time?' at '+esc(x.time):''}</b><span>${what}${ui.isMgr?(()=>{const a=testAud(x),n=a.filter(s=>byId('acks',ackId(s.id,'test_'+x.id))).length;return a.length?` · seen ${n}/${a.length}`:''})():''}</span></span></button>`}).join('')}
 
 /* 4 weekly plan approval */
 const papId=(sid,ws)=>sid+'_'+ws;
@@ -2534,6 +2537,53 @@ function pwSheet(){const w=ui.pw;if(!w)return '';const sid=w.sid,ds=weekDates(ui
    ${lk?'<div class="banner warnb small">This week is submitted, so it is locked. Ask your manager to unlock it to make changes.</div>':`<div class="actions"><button type="button" class="btn sm" data-act="pwlastall">Fill empty boxes from last time</button></div>`}
    ${body}
    ${lk?'':`<div class="pwsave"><button type="button" class="btn primary big" data-act="pwsave">Save my week</button></div>`}</div></div>`}
+
+function testSheet(){const x=ui.ntOpen&&byId('tests',ui.ntOpen);if(!x)return '';const t=todayIso(),d=daysBetween(t,x.date),when=d===0?'Today':d===1?'Tomorrow':d>1?'In '+d+' days':'Past',hl=holOf(x.date,x.staffId||''),we=[0,6].includes(parse(x.date).getDay());
+  const need=!ui.isMgr&&ui.me&&!byId('acks',ackId(ui.me,'test_'+x.id));
+  const rows=[['Subject',tName(x.topicId)||x.title||'Test'],['When',`${fmt(x.date)} ${x.date.slice(0,4)}${x.time?' · '+x.time+(x.timeEnd?'–'+x.timeEnd:''):''} · ${when}`],['Child',x.childId?nm('children',x.childId):'Whole class'],['Grade',x.gradeId?nm('grades',x.gradeId):''],['Curriculum',x.curId?nm('curriculum',x.curId):''],['Who is writing',x.staffId?nm('staff',x.staffId):'All staff at '+(nm('branches',x.branchId)||'the branch')],['Reminder',(Number(x.lead)||3)+' days before'],['Notes',x.note||'']].filter(r=>r[1]);
+  return `<div class="psheet"><div class="in tsheet" role="dialog" aria-modal="true" aria-label="Test details"><div class="row spread"><h3 style="margin:0">✎ Test · ${esc(tName(x.topicId)||x.title||'Test')}</h3><button type="button" class="iconx" data-act="ntestx" aria-label="Close">×</button></div>
+   ${we||hl?`<div class="banner warnb small"><b>${esc(fmt(x.date))} is ${we?'a weekend':'a holiday ('+esc(hl.name)+')'}.</b> Tap Edit to move it to a school day.</div>`:''}
+   <div class="tdet">${rows.map(([a,b])=>`<div><span class="small muted">${esc(a)}</span><b>${esc(b)}</b></div>`).join('')}</div>
+   ${x.done?'<div class="small ok"><b>✓ Marked as written</b></div>':''}
+   ${ui.isMgr?seenBox(x):''}
+   <div class="actions">${need?`<button type="button" class="btn primary" data-act="ackgot" data-k="test_${x.id}">Got it</button>`:''}${ui.mgr||x.by===ui.me||x.staffId===ui.me?`<button type="button" class="btn" data-act="edittest" data-id="${x.id}">Edit</button>`:''}<button type="button" class="btn" data-act="pltest" data-d="${x.date}">Show in Plan</button><button type="button" class="btn" data-act="ntestx">Close</button></div></div></div>`}
+
+const KCOLS=[['name',/child name/i],['sex',/boy|girl/i],['dob',/^birthday/i],['grade',/^grade/i],['branch',/^branch/i],['cur',/curriculum/i],['nick',/nickname|called at/i],['medical',/medical|allerg/i],
+ ['p1',/parent 1 name/i],['p1rel',/parent 1 relation/i],['p1dob',/parent 1 birth/i],['p1cell',/parent 1 cell|parent 1 phone/i],['p1email',/parent 1 e-?mail/i],
+ ['p2',/parent 2 name/i],['p2rel',/parent 2 relation/i],['p2dob',/parent 2 birth/i],['p2cell',/parent 2 cell|parent 2 phone/i],['p2email',/parent 2 e-?mail/i],
+ ['emerg',/emergency/i],['collect',/collect/i],['photo',/photo/i],['lang',/language/i],['start',/start date/i],['notes',/notes/i]];
+const MONS=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+function kDate(v,needYear){if(v==null||v==='')return {v:''};if(v instanceof Date&&!isNaN(v))return {v:iso(new Date(v.getFullYear(),v.getMonth(),v.getDate()))};let t=String(v).trim();
+  let m=t.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/);if(m)return {v:`${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`};
+  m=t.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})$/);if(m){let y=m[3].length===2?(Number(m[3])>30?'19':'20')+m[3]:m[3];return {v:`${y}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`}}
+  m=t.match(/^(\d{1,2})\s+([a-z]+)\.?(?:\s+(\d{4}))?$/i)||t.match(/^([a-z]+)\s+(\d{1,2})(?:,?\s+(\d{4}))?$/i);
+  if(m){let d=m[1],mo=m[2];if(/^[a-z]/i.test(d)){[d,mo]=[mo,d]}const i=MONS.indexOf(mo.slice(0,3).toLowerCase());if(i>=0){const y=m[3]||'';if(!y&&needYear)return {v:`2000-${String(i+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`,warn:'no year'};return {v:`${y||'2000'}-${String(i+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`}}}
+  if(/^\d{5}$/.test(t)){const d=new Date(Math.round((Number(t)-25569)*864e5));return {v:iso(new Date(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()))}}
+  return {v:'',bad:t}}
+const normN=t=>String(t||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+function findByName(c,n){const k=normN(n);if(!k)return null;const l=S[c].filter(x=>!x.archived);return l.find(x=>normN(x.name)===k)||l.find(x=>{const a=normN(x.name).replace(/^(grade|gr)\s*/,''),b=k.replace(/^(grade|gr)\s*/,'');return a===b})||null}
+function kidParse(wb,file){const sh=wb.Sheets[wb.SheetNames.find(n=>/child/i.test(n))||wb.SheetNames[0]],a=XLSX.utils.sheet_to_json(sh,{header:1,raw:true,defval:''});
+  const hr=a.findIndex(r=>r.some(c=>/child name/i.test(String(c))));const issues=[],rows=[],newG=new Set(),newB=new Set(),newC=new Set();if(hr<0)return {file,rows,issues:['No "Child name" column found. Use the template.'],newG:[],newB:[],newC:[]};
+  const map={};a[hr].forEach((h,i)=>{const k=KCOLS.find(([k,re])=>re.test(String(h).replace(/\*/g,'').trim())&&!(k in map));if(k)map[k[0]]=i});
+  for(let r=hr+1;r<a.length;r++){const row=a[r],g=k=>map[k]!=null?row[map[k]]:'',nm0=String(g('name')||'').trim();if(!nm0)continue;if(/^example child$/i.test(nm0))continue;
+    const o={row:r+1,name:nm0,iss:[]};KCOLS.forEach(([k])=>{if(['name','dob','p1dob','p2dob','start','grade','branch','cur','sex'].includes(k))return;const v=String(g(k)??'').trim();if(v)o[k]=v});
+    const sx=String(g('sex')||'').toLowerCase();if(sx)o.sex=/^(b|boy|m|male|seun)/.test(sx)?'boy':/^(g|girl|f|female|dogter|meisie)/.test(sx)?'girl':'';
+    [['dob',true],['p1dob',false],['p2dob',false],['start',true]].forEach(([k,ny])=>{const d=kDate(g(k),ny);if(d.v)o[k]=d.v;if(d.bad)o.iss.push(`${k==='dob'?'Birthday':k==='start'?'Start date':k.replace('p','Parent ').replace('dob',' birthday')} "${d.bad}" not understood`);if(d.warn&&k==='dob')o.iss.push('Birthday has no year')});
+    const gr=String(g('grade')||'').trim();if(gr){const x=findByName('grades',gr);if(x)o.gradeId=x.id;else{o.gradeNew=gr;newG.add(gr)}}
+    const br=String(g('branch')||'').trim();if(br){const x=findByName('branches',br);if(x)o.branchId=x.id;else{o.branchNew=br;newB.add(br)}}
+    const cu=String(g('cur')||'').split(/[,;/]/).map(x=>x.trim()).filter(Boolean);if(cu.length){o.cur=cu;cu.forEach(c=>{if(!findByName('curriculum',c))newC.add(c)})}
+    const ex=findByName('children',nm0);o.exId=ex?ex.id:'';if(!o.dob&&!ex)o.iss.push('No birthday');if(!o.p1&&!ex)o.iss.push('No parent 1 name');rows.push(o)}
+  if(!rows.length)issues.unshift('No children found below the headings.');
+  rows.forEach(o=>o.iss.forEach(i=>issues.push(`Row ${o.row} · ${o.name}: ${i}`)));return {file,rows,issues,newG:[...newG],newB:[...newB],newC:[...newC]}}
+function kidUpPreview(){const u=ui.kidUp;if(!u)return '';const nNew=u.rows.filter(r=>!r.exId).length,nUp=u.rows.length-nNew;
+  return `<div class="card ttup"><div class="row spread"><b>Check the upload · ${esc(u.file)}</b><button type="button" class="iconx" data-act="kidupx" aria-label="Close">×</button></div>
+   <p class="small muted" style="margin:0">Nothing is saved yet. <b>${nNew} new</b> child${nNew===1?'':'ren'} will be added and <b>${nUp}</b> updated (only the filled-in boxes change; nothing is wiped).</p>
+   ${u.newG.length||u.newB.length||u.newC.length?`<div class="small">Will also be added: ${[...u.newG.map(x=>'grade “'+esc(x)+'”'),...u.newB.map(x=>'branch “'+esc(x)+'”'),...u.newC.map(x=>'curriculum “'+esc(x)+'”')].join(', ')}. If one is a spelling mistake, fix it in the Excel file and upload again.</div>`:''}
+   ${u.issues.length?`<div class="banner warnb small"><b>Please check (${u.issues.length})</b><br>${u.issues.slice(0,10).map(esc).join('<br>')}${u.issues.length>10?'<br>…':''}</div>`:'<div class="small ok">✓ Everything was read.</div>'}
+   <div class="ptwrap"><table class="ptab"><thead><tr><th></th><th>Child</th><th>Birthday</th><th>Grade</th><th>Parents</th></tr></thead><tbody>${u.rows.map(r=>`<tr><td><span class="pill ${r.exId?'':'done'}">${r.exId?'Update':'New'}</span></td><td>${esc(r.name)}${r.sex?` <span class="small muted">${r.sex==='boy'?'♂':'♀'}</span>`:''}</td><td>${r.dob?esc(fmt(r.dob)+' '+r.dob.slice(0,4)):'–'}</td><td>${esc(r.gradeId?nm('grades',r.gradeId):r.gradeNew||'')}</td><td class="small">${[r.p1,r.p2].filter(Boolean).map(esc).join(', ')}</td></tr>`).join('')}</tbody></table></div>
+   <div class="actions"><button type="button" class="btn primary" data-act="kidupsave">Save ${u.rows.length} children</button><button type="button" class="btn" data-act="kidupx">Cancel</button></div></div>`}
+function kidTemplate(){const wb=XLSX.utils.book_new(),H=['Child name and surname *','Boy / Girl *','Birthday *','Grade *','Branch *','Curriculum','Called at school (nickname)','Medical or allergy alert','Parent 1 name *','Parent 1 relationship','Parent 1 birthday','Parent 1 cellphone','Parent 1 email','Parent 2 name','Parent 2 relationship','Parent 2 birthday','Parent 2 cellphone','Parent 2 email',"Emergency contact (if parents can't be reached)",'Allowed to collect the child','Photo consent (Yes/No)','Home language','Start date at Aldeia','Notes for staff'];
+  const ws=XLSX.utils.aoa_to_sheet([H,['Example Child','Boy','2019-03-14','Grade 4','Cape Town','Impaq','','Peanut allergy','Example Parent One','Mother','22 Aug','082 123 4567','parent1@example.com','Example Parent Two','Father','5 Nov','083 765 4321','','Aunt Sam · 072 555 0101','Parents, Aunt Sam','Yes','Afrikaans','2024-01-17','']]);ws['!cols']=H.map(h=>({wch:Math.max(12,Math.min(28,h.length))}));XLSX.utils.book_append_sheet(wb,ws,'Children');return new Uint8Array(XLSX.write(wb,{type:'array',bookType:'xlsx'}))}
 function homeTail(d){if(!ISTEST)return '';let h=coverBtn(d)?`<div class="funrow">${coverBtn(d)}</div>`:'';
   if(!fun())return h;
   const parts=[[kudoCards(),'high-fives'],[wxCard(),'your week'],[starCard(),'star of the month'],[kidWinCard(d),'kid wins'],[mysteryCard(),'mystery colleague'],[winsCard(),'wins']].filter(x=>x[0]);
@@ -3033,7 +3083,11 @@ const SETUP=[
  {c:'ROLES',t:'Access & roles'},
  {c:'SEC',t:'Security'}
 ];
-if(PILOTNOTE){const ch=SETUP.find(s=>s.c==='children');if(ch){const at=k=>ch.f.findIndex(f=>f.k===k)+1;ch.f.splice(at('dob'),0,{k:'sex',l:'Boy or girl',opts:[['','—'],['girl','Girl'],['boy','Boy']]});ch.f.splice(at('p1'),0,{k:'p1cell',l:'Parent 1 cellphone',type:'tel',ph:'e.g. 082 123 4567'});ch.f.splice(at('p2'),0,{k:'p2cell',l:'Parent 2 cellphone',type:'tel',ph:'e.g. 082 123 4567'})}}
+if(PILOTNOTE){const ch=SETUP.find(s=>s.c==='children');if(ch){const at=k=>ch.f.findIndex(f=>f.k===k)+1;ch.f.splice(at('dob'),0,{k:'sex',l:'Boy or girl',opts:[['','—'],['girl','Girl'],['boy','Boy']]});ch.f.splice(at('p1'),0,{k:'p1cell',l:'Parent 1 cellphone',type:'tel',ph:'e.g. 082 123 4567'});ch.f.splice(at('p2'),0,{k:'p2cell',l:'Parent 2 cellphone',type:'tel',ph:'e.g. 082 123 4567'});
+  ch.f.splice(at('name'),0,{k:'nick',l:'Called at school (nickname)'});
+  ch.f.splice(at('p1'),0,{k:'p1rel',l:'Parent 1 relationship',ph:'e.g. Mother'});ch.f.splice(at('p1cell'),0,{k:'p1email',l:'Parent 1 email'});
+  ch.f.splice(at('p2'),0,{k:'p2rel',l:'Parent 2 relationship',ph:'e.g. Father'});ch.f.splice(at('p2cell'),0,{k:'p2email',l:'Parent 2 email'});
+  ch.f.push({k:'emerg',l:'Emergency contact (name and number)'},{k:'collect',l:'Allowed to collect the child'},{k:'photo',l:'Photo consent',opts:[['','—'],['Yes','Yes'],['No','No']]},{k:'lang',l:'Home language'},{k:'start',l:'Start date at Aldeia',type:'date'},{k:'notes',l:'Notes for staff'})}}
 function secForm(sec){
   const ed=ui.editing[sec.c]?byId(sec.c,ui.editing[sec.c]):null;
   const fields=sec.f.map(f=>{const id=`sf-${sec.c}-${f.k}`,v=ed?(ed[f.k]??''):(f.def||'');
@@ -3041,7 +3095,7 @@ function secForm(sec){
     if(f.opts){return `<label class="fld"><span>${f.l}</span><select id="${id}">${f.opts.map(([k,l])=>`<option value="${k}"${k===(v||f.opts[0][0])?' selected':''}>${esc(l)}</option>`).join('')}</select></label>`}
     const inp=f.type==='timesel'?`<select id="${id}">${timeOpts(v,'—')}</select>`:f.s?`<select id="${id}">${opt(f.s,v,'—')}</select>`:`<input type="${f.type||'text'}" id="${id}" value="${esc(v)}" placeholder="${esc(f.ph||'')}"${f.k==='pin'?' inputmode="numeric"':''}>`;
     return `<label class="fld"><span>${f.l}</span>${inp}</label>`}).join('');
-  return `${['holidays','schoolhol','terms'].includes(sec.c)?`<p class="muted small calhint">${sec.c==='holidays'?'Only you (master admin) can see and change the calendar. Staff are not asked to plan public holidays for their country.':sec.c==='schoolhol'?'Planning pauses for every branch in that country, unless the branch is set to "Open in school holidays" under Branches.':'Terms give the "Term 1 wk 3" labels, the yearbook and the absence report. Planning pauses use School holidays.'}${sec.c==='holidays'?' The SA button adds the fixed and Easter holidays (Sunday ones move to Monday). Check once-off days, such as election days, yourself.':''}</p>`:''}<div class="grid2">${fields}</div><div class="actions"><button class="btn primary" data-act="savesec" data-c="${sec.c}">${ed?'Save changes':'Add'}</button>${ed?`<button class="btn" data-act="cancelsec" data-c="${sec.c}">Cancel</button>`:''}${sec.c==='holidays'?`<button class="btn" data-act="saholadd">Add SA public holidays for ${calYear()}</button>`:''}${sec.c==='periods'&&!S.periods.length?'<button class="btn" data-act="stdperiods">Add standard periods</button>':''}${sec.c==='staff'&&window.fbAuth&&ui.isMgr?`<button class="btn" data-act="pwresetall">${ui.confirmDel==='pwall'?'Tap again to email everyone':'Email all staff a password reset'}</button>`:''}</div>`;
+  return `${sec.c==='children'&&PILOTNOTE?kidUpPreview():''}${['holidays','schoolhol','terms'].includes(sec.c)?`<p class="muted small calhint">${sec.c==='holidays'?'Only you (master admin) can see and change the calendar. Staff are not asked to plan public holidays for their country.':sec.c==='schoolhol'?'Planning pauses for every branch in that country, unless the branch is set to "Open in school holidays" under Branches.':'Terms give the "Term 1 wk 3" labels, the yearbook and the absence report. Planning pauses use School holidays.'}${sec.c==='holidays'?' The SA button adds the fixed and Easter holidays (Sunday ones move to Monday). Check once-off days, such as election days, yourself.':''}</p>`:''}<div class="grid2">${fields}</div><div class="actions"><button class="btn primary" data-act="savesec" data-c="${sec.c}">${ed?'Save changes':'Add'}</button>${ed?`<button class="btn" data-act="cancelsec" data-c="${sec.c}">Cancel</button>`:''}${sec.c==='children'&&PILOTNOTE&&ui.isMgr?`<label class="btn">Upload Excel<input class="vh" type="file" accept=".xlsx,.xls,.csv" data-kidxl="1"></label><button class="btn" data-act="kidtpl">Download template</button>`:''}${sec.c==='holidays'?`<button class="btn" data-act="saholadd">Add SA public holidays for ${calYear()}</button>`:''}${sec.c==='periods'&&!S.periods.length?'<button class="btn" data-act="stdperiods">Add standard periods</button>':''}${sec.c==='staff'&&window.fbAuth&&ui.isMgr?`<button class="btn" data-act="pwresetall">${ui.confirmDel==='pwall'?'Tap again to email everyone':'Email all staff a password reset'}</button>`:''}</div>`;
 }
 const RESET_GROUPS=[['Daily records',[['entries','Ticks and comments'],['plans','Planning'],['signoffs','Sign-offs'],['plocks','Planning locks'],['online','Online time'],['attendance','Attendance register'],['clock','Clock-ins'],['feedback','Messages and notes'],['replies','Message replies'],['announce','Announcements'],['requests','Resource requests'],['contacts','Parent contact log'],['log','Change log'],['papprove','Planning approvals'],['leavereq','Leave and sick requests'],['incidents','Incidents'],['maint','Repairs'],['mood','Child mood check-ins'],['stutests','Student tests (written / HQ)'],['ibhide','Hidden inbox chats']]],
   ['Duties and calendar',[['resp','Responsibilities (duties)'],['tests','Test reminders'],['terms','School terms'],['breaks','Break times'],['leave','Staff leave'],['holidays','Public holidays'],['schoolhol','School holidays']]],
@@ -3218,7 +3272,7 @@ const acts={
   dtog:b=>{ui.fltOpen=false;const k=b.dataset.k;if(ui.openDays.has(k))ui.openDays.delete(k);else{if(k.startsWith('ib-'))[...ui.openDays].forEach(x=>{if(x.startsWith('ib-'))ui.openDays.delete(x)});if(/^[cp]\d/.test(k))[...ui.openDays].forEach(x=>{if(x[0]===k[0]&&/^[cp]\d/.test(x))ui.openDays.delete(x)});ui.openDays.add(k);if(/^[cp]\d/.test(k))ui.focusDay=k.slice(1)}render()},
   dall:b=>{const p=b.dataset.p,o=b.dataset.o==='1';selDates().forEach(d=>o?ui.openDays.add(p+d):ui.openDays.delete(p+d));render()},
   tscroll:b=>{const t=document.getElementById('tabs');t.scrollBy({left:Number(b.dataset.n)*t.clientWidth*0.7,behavior:'smooth'})},
-  savetest:async()=>{ui.tfErr='';const sj=readSubj('tf'),d={title:(byId('topics',sj.topicId)||{}).name||'',topicId:sj.topicId,childId:val('tf-child'),date:val('tf-date'),gradeId:val('tf-grade'),curId:sj.curriculumId,lead:val('tf-lead')||'3',...(PILOT?{time:val('tf-ttime')}:{}),...(PILOTNOTE?{timeEnd:val('tf-tend')}:{}),branchId:ui.mgr?val('tf-branch'):myBranch(),staffId:ui.mgr?val('tf-staff'):'',by:ui.me||'manager'};
+  savetest:async()=>{ui.tfErr='';{const dd=val('tf-date');if(PILOTNOTE&&dd){const w=parse(dd).getDay(),hl=holOf(dd,val('tf-staff')||ui.me||'');if((w===0||w===6||hl)&&ui.tfWarn!==dd){ui.tfWarn=dd;tfErr(`${fmt(dd)} is not a school day (${w===0||w===6?'weekend':hl.name}). Tap Save again to keep this date, or choose another day.`);return}}}const sj=readSubj('tf'),d={title:(byId('topics',sj.topicId)||{}).name||'',topicId:sj.topicId,childId:val('tf-child'),date:val('tf-date'),gradeId:val('tf-grade'),curId:sj.curriculumId,lead:val('tf-lead')||'3',...(PILOT?{time:val('tf-ttime')}:{}),...(PILOTNOTE?{timeEnd:val('tf-tend')}:{}),branchId:ui.mgr?val('tf-branch'):myBranch(),staffId:ui.mgr?val('tf-staff'):'',by:ui.me||'manager'};
     fillFromChild(d,'curId');
     if(!d.topicId&&!(PILOTNOTE&&ui.editing.test)){tfErr('Choose the subject for the test.');return} if(!d.date){tfErr('Pick the test date.');return}
     if(PILOTNOTE&&(!d.time||!d.timeEnd)){tfErr('Choose when the test starts and ends.');return} if(PILOTNOTE&&d.timeEnd<=d.time){tfErr('The test must end after it starts.');return}
@@ -3389,7 +3443,17 @@ const acts={
   ibback:()=>{ui.ibChat='';ui.ibSel=null;ui.confirmDel=null;render()},
   ibsend:async b=>{const sid=b.dataset.s,text=val('tf-ibc');if(!text){toast('Type a message first.');return}
     if(await put('feedback',newId(),{to:sid,text,from:'manager',at:new Date().toISOString()})){logAct('Sent message to '+nm('staff',sid));ui.clear.add('tf-ibc');lsSet(ibSeenK(sid),new Date().toISOString());render();window.scrollTo(0,document.body.scrollHeight)}},
-  pltest:b=>{ui.tab='plan';ui.ws=mondayOf(parse(b.dataset.d));ui.plDay=b.dataset.d;render();window.scrollTo(0,0)},
+  kidtpl:async()=>{if(typeof XLSX==='undefined'){toast('Excel could not load. Check your connection.');return}await save('Staff-Desk-Children-and-Parents-template.xlsx',kidTemplate())},
+  kidupx:()=>{ui.kidUp=null;render()},
+  kidupsave:async()=>{const u=ui.kidUp;if(!u)return;toast('Saving…');const mk=async(c,n,extra)=>{const x=findByName(c,n);if(x)return x.id;const id=newId(),d={name:n,...(extra||{})};await put(c,id,d);S[c]=[...S[c],{id,...d}];return id};
+    let add=0,upd=0;for(const r of u.rows){const d={};['nick','medical','p1','p1rel','p1dob','p1cell','p1email','p2','p2rel','p2dob','p2cell','p2email','emerg','collect','photo','lang','start','notes','sex','dob'].forEach(k=>{if(r[k])d[k]=r[k]});
+      if(r.gradeId||r.gradeNew)d.gradeId=r.gradeId||await mk('grades',r.gradeNew);if(r.branchId||r.branchNew)d.branchId=r.branchId||await mk('branches',r.branchNew,{country:'ZA'});
+      if(r.cur){const ids=[];for(const c of r.cur)ids.push(await mk('curriculum',c));d.curIds=ids}
+      if(r.exId){const o=byId('children',r.exId);const {id,...rest}=o;await put('children',id,{...rest,...d});upd++}else{await put('children',newId(),{name:r.name,...d});add++}}
+    logAct(`Uploaded children list (${add} added, ${upd} updated)`);ui.kidUp=null;render();toast(`Saved · ${add} added, ${upd} updated`)},
+  ntest:b=>{ui.ntOpen=b.dataset.id;render()},
+  ntestx:()=>{ui.ntOpen=null;render()},
+  pltest:b=>{ui.ntOpen=null;ui.plPerson=false;ui.planFull=false;ui.plWho='';ui.tab='plan';let d=parse(b.dataset.d);if(d.getDay()===6)d=addDays(d,-1);if(d.getDay()===0)d=addDays(d,-2);ui.ws=mondayOf(d);ui.plDay=iso(d);render();window.scrollTo(0,0);if(b.dataset.d!==iso(d))toast('That test is on a weekend · showing the Friday before')},
   plnext:()=>{ui.tab='plan';ui.ws=addDays(mondayOf(new Date()),7);ui.plDay='';render();window.scrollTo(0,0)},
   plweek:b=>{ui.tab='plan';ui.ws=parse(b.dataset.ws);ui.plDay='';render();window.scrollTo(0,0)},
   ibgo:b=>{ui.tab='inbox';ui.ibTab=b.dataset.v;ui.ibChat='';render();window.scrollTo(0,0)},
@@ -3463,7 +3527,7 @@ const acts={
   respsec:b=>{const v=b.dataset.v,cur=ui.editing.resp?'new':(ui.respSec||'list');if(cur==='new'&&ui.editing.resp){ui.editing.resp=null;ui.clear.add('rf-')}ui.respSec=cur===v?'none':v;ui.rowMenu=null;render()},
   respadd:b=>{ui.editing.resp=null;ui.respSec='new';ui.clear.add('rf-');render();const st=document.getElementById('rf-staff');if(st)st.value=b.dataset.s;[1,2,3,4,5].forEach(n=>{const c=document.getElementById('rf-d'+n);if(c)c.checked=String(n)===b.dataset.n});document.getElementById('respform')?.scrollIntoView({behavior:'smooth',block:'start'})},
   testdone:b=>{const t=byId('tests',b.dataset.id);if(!t)return;const {id,...r}=t,v=!t.done;Object.assign(t,{done:v,doneBy:v?(ui.me||'manager'):'',doneAt:v?new Date().toISOString():''});putx('tests',id,{...r,done:v,doneBy:t.doneBy,doneAt:t.doneAt});logAct(`${v?'Marked':'Unmarked'} test "${t.title}" done`);render()},
-  edittest:b=>{const t=byId('tests',b.dataset.id);if(!t)return;ui.editing.test=t.id;ui.clear.add('tf-');ui.tab='plan';ui.ws=mondayOf(parse(t.date));ui.plDay=t.date;ui.testOpen=true;render();document.getElementById('testbox')?.scrollIntoView({behavior:'smooth',block:'start'})},
+  edittest:b=>{const t=byId('tests',b.dataset.id);if(!t)return;ui.ntOpen=null;ui.plPerson=false;ui.editing.test=t.id;ui.clear.add('tf-');ui.tab='plan';ui.ws=mondayOf(parse(t.date));ui.plDay=t.date;ui.testOpen=true;render();document.getElementById('testbox')?.scrollIntoView({behavior:'smooth',block:'start'})},
   testcancel:()=>{ui.tclash=null;ui.tclashMsg='';ui.editing.test=null;ui.clear.add('tf-');ui.testOpen=false;render()},
   regprint:()=>regPrint(),
   planfull:b=>{ui.planFull=b.dataset.v==='1';ui.plPerson=b.dataset.v==='2';if(ui.plPerson&&ui.f.staff)ui.f.staff='';ui.rowMenu=null;render()},
@@ -3728,6 +3792,7 @@ document.addEventListener('change',e=>{const t=e.target;
   if(t.dataset.ptick){const p=byId('plans',t.dataset.ptick);if(!p)return;const {id,...rest}=p;p.done=t.checked;putx('plans',id,{...rest,done:t.checked});checkPlanDone(p.staffId,p.date);render();return}
   if(t.dataset.photo&&t.files&&t.files[0]){addPhoto('entry',t.dataset.photo,t.files[0]);return}
   if(t.dataset.pphoto&&t.files&&t.files[0]){addPhoto('plan',t.dataset.pphoto,t.files[0]);return}
+  if(t.dataset.kidxl&&t.files&&t.files[0]){const f=t.files[0];if(typeof XLSX==='undefined'){toast('Excel could not load. Check your connection.');return}const fr=new FileReader();fr.onload=()=>{try{const wb=XLSX.read(new Uint8Array(fr.result),{type:'array',cellDates:true});ui.kidUp=kidParse(wb,f.name);render();setTimeout(()=>document.querySelector('.ttup')?.scrollIntoView({block:'start',behavior:'smooth'}),60)}catch(x){console.warn(x);toast('That file could not be read.')}};fr.readAsArrayBuffer(f);t.value='';return}
   if(t.dataset.ttxl&&t.files&&t.files[0]){const f=t.files[0];if(typeof XLSX==='undefined'){toast('Excel could not load. Check your connection.');return}const fr=new FileReader();fr.onload=()=>{try{const wb=XLSX.read(new Uint8Array(fr.result),{type:'array'});ui.ttUp=ttParse(wb,f.name);ui.ttEd=null;ui.lesF=null;render();setTimeout(()=>document.querySelector('.ttup')?.scrollIntoView({block:'start',behavior:'smooth'}),60)}catch(x){console.warn(x);toast('That file could not be read as an Excel timetable.')}};fr.readAsArrayBuffer(f);t.value='';return}
   if(t.dataset.import&&t.files&&t.files[0]){const fr=new FileReader();fr.onload=()=>{try{const o=JSON.parse(fr.result);if(o.app!=='aldeia-staff-desk'||!o.data)throw 0;ui.importData=o;ui.open.add('BACKUP');render()}catch(x){toast('That file is not an Aldeia Staff Desk backup.')}};fr.readAsText(t.files[0]);t.value='';return}
   if(t.name==='rf-recur'){syncRecur();return}
