@@ -880,7 +880,7 @@ const PILOT=!!window.__PILOT;
 const PILOTNOTE=PILOT&&!!window.__PILOTNOTE;
 const ISTEST=!!window.__ISTEST;
 const ONPILOT=location.pathname.includes('/pilot/');
-const VERSION='2.20.1-pilot';
+const VERSION='2.20.2-pilot';
 try{const ve=document.getElementById('ver');if(ve)ve.textContent='v'+VERSION}catch(e){}
 const COLLS=['branches','staff','children','grades','curriculum','topics','periods','breaks','resp','online','attendance','terms','clock','announce','requests','contacts','groups','papprove','mood','leavereq','incidents','maint','ibhide','tests','leave','holidays','entries','plans','signoffs','plocks','feedback','replies','log','stutests','kudos','wins','kidwins','stamps','wxmood','schoolhol','acks','lessons','meetings','pinvite','pconsent','kidnotes','handover','marks','goals','goalticks','reports','pupd','pthread','pphotos','certs','pbook'];
 const S={settings:{}}; COLLS.forEach(c=>S[c]=[]);
@@ -2367,7 +2367,7 @@ function vHome(){
   let h=`<div class="hhead"><div class="hgreet">${greet}</div><div class="hdrow"><div><div class="hdate">${DAYS_LONG[parse(d).getDay()]} ${parse(d).getDate()} ${MON_LONG[parse(d).getMonth()]}${d!==t?` <button class="hlink" data-act="htoday">Back to today</button>`:''}</div><div class="hweek">Week ${isoWeek(parse(d))}${termLabel(d)}</div></div>
     <div class="harrows"><button aria-label="Previous day" data-act="hday" data-n="-1">‹</button><button aria-label="Next day" data-act="hday" data-n="1">›</button></div></div>
     ${PILOTNOTE?homeStrip(d):''}<div class="hprog"${PILOTNOTE?' hidden':''}><div class="row spread"><b>${dn} of ${tot} done</b><b>${pct(dn,tot)}%</b></div><div class="hbar"><i style="width:${pct(dn,tot)}%"></i></div></div></div>`;
-  h+=PILOT?thuReminder()+homeNoticeLine()+(ntfState()==='default'&&!lsGet('ntfhide')?`<div class="ntfslim">${ntfRow()}<button class="iconx" data-act="ntfhide" aria-label="Hide">×</button></div>`:'')+calReminder()+(PILOTNOTE&&d===todayIso()&&certAlerts().length?`<button class="dutyl" data-act="tab" data-t="train" style="width:100%;text-align:left;cursor:pointer"><span aria-hidden="true">🎓</span><span><b>${certAlerts().length} certificate${certAlerts().length>1?'s':''} to renew</b> · ${esc(certAlerts().slice(0,2).map(a=>a.txt).join(' · '))}</span></button>`:'')+notOnApp()+pupdLine(d)+handoverCards(d)+dutyStrip(d)+holNote(d)+(feat('bday')?bdBar(d):'')+eodCard(d):`<div class="halerts">${backupDue()}${fbNotice()}${homeMissed()}${homeBday()}${reminders()}</div>`;
+  h+=PILOT?thuReminder()+homeNoticeLine()+(ntfState()==='default'&&!lsGet('ntfhide')?`<div class="ntfslim">${ntfRow()}<button class="iconx" data-act="ntfhide" aria-label="Hide">×</button></div>`:'')+calReminder()+(PILOTNOTE&&d===todayIso()&&certAlerts().length?`<button class="dutyl" data-act="tab" data-t="train" style="width:100%;text-align:left;cursor:pointer"><span aria-hidden="true">🎓</span><span><b>${certAlerts().length} certificate${certAlerts().length>1?'s':''} to renew</b> · ${esc(certAlerts().slice(0,2).map(a=>a.txt).join(' · '))}</span></button>`:'')+moodToday(d)+notOnApp()+pupdLine(d)+handoverCards(d)+dutyStrip(d)+holNote(d)+(feat('bday')?bdBar(d):'')+eodCard(d):`<div class="halerts">${backupDue()}${fbNotice()}${homeMissed()}${homeBday()}${reminders()}</div>`;
   const rows=[];
   its.forEach(i=>{const k=i.r.id+'|'+i.date+'|'+i.sid,e=entryMap[ekey(i.r,i.date,i.sid)]||{};rows.push({type:'task',key:'t:'+k,k,s:oStart(i.r),e:oEnd(i.r),t:i.r.text,o:i.r,done:i.st==='done',miss:i.st==='missed',who:i.cover||i.sid,cover:i.cover?i.sid:'',lock:signed(i.sid,i.date)&&!ui.mgr,comment:e.comment,photos:e.photos})});
   pls.filter(p=>!inLes(p)).forEach(p=>{const lk=p.staffId!=='*'&&plocked(p.staffId,p.date);rows.push({type:'plan',key:'p:'+p.id,id:p.id,s:oStart(p),e:oEnd(p),t:p.text,o:p,done:!!p.done,who:p.staffId,lock:lk&&!ui.mgr,comment:p.comment,photos:p.photos,cover:coverOf(p)?p.staffId:''})});
@@ -2939,6 +2939,15 @@ function bookCard(){if(!feat('pbook'))return '';const mine=S.pbook.filter(b=>ui.
   mine.forEach(b=>{const sl=b.slots||[],bk=sl.filter(x=>x.by);h+=`<div class="phday"><div class="row spread"><b>${esc(b.title)} · ${esc(nm('staff',b.staffId))}</b><span class="small muted">${bk.length}/${sl.length} booked</span></div>
     <div class="gmem">${sl.map(x=>`<div class="gm"><span class="small" style="width:120px">${esc(fmt(x.d))} ${esc(x.s)}</span><span class="small ${x.by?'':'muted'}">${x.by?esc(x.by)+(x.child?' · '+esc(x.child):''):'free'}</span></div>`).join('')}</div>
     <div class="actions"><button class="btn sm" data-act="bkshare" data-id="${b.id}">💬 Send link to parents</button><button class="btn sm" data-act="bkcopy" data-id="${b.id}">Copy link</button><button class="btn sm danger" data-act="bkdel" data-id="${b.id}">${ui.confirmDel==='bk'+b.id?'Tap again':'Delete'}</button></div></div>`});return h+'</div>'}
+
+/* children's mood on manager Today */
+function moodToday(d){if(!ui.isMgr||!PILOT)return '';const w=parse(d).getDay();if(!w||w===6||holOf(d,''))return '';
+  const kids=kidsScope().filter(c=>!c.archived),ids=new Set(kids.map(c=>c.id)),ms=S.mood.filter(m=>m.date===d&&ids.has(m.childId));
+  if(!kids.length)return '';if(!ms.length)return `<div class="dutyl"><span aria-hidden="true">🙂</span><span><b>Children's mood</b> · none recorded yet${d===todayIso()?' today':''}. Staff record it on the Register.</span></div>`;
+  const low=ms.filter(m=>m.mood<=2).sort((a,b)=>a.mood-b.mood),avg=Math.round(ms.reduce((a,m)=>a+m.mood,0)/ms.length*10)/10;
+  return `<div class="card mdt"><div class="row spread"><b>Children's mood${d===todayIso()?' today':' · '+esc(fmt(d))}</b><span class="small muted">${ms.length} of ${kids.length} recorded · average ${avg}/5</span></div>
+  <div class="wxcnt">${MOODS.slice().reverse().map(([v,e,l])=>`<span class="wxk"><span aria-hidden="true">${e}</span> ${ms.filter(m=>m.mood===v).length} <small>${esc(l.split('· ')[1])}</small></span>`).join('')}</div>
+  ${low.length?low.map(m=>{const c=byId('children',m.childId)||{},mo=MOODS.find(k=>k[0]===m.mood);return `<button class="wxlow" style="width:100%;border:0;cursor:pointer;text-align:left" data-act="goto" data-k="child" data-v="${m.childId}"><span>${mo[1]} ${esc(c.name||'')}</span><span class="small muted">${esc(mo[2].split('· ')[1])} · by ${esc(kudoName(m.by))} ›</span></button>`}).join(''):'<div class="small ok">✓ No child is sad or upset.</div>'}</div>`}
 function homeTail(d){if(!ISTEST)return '';let h=coverBtn(d)?`<div class="funrow">${coverBtn(d)}</div>`:'';
   if(!fun())return h;
   const parts=[[kudoCards(),'high-fives'],[wxCard(),'your week'],[starCard(),'star of the month'],[kidWinCard(d),'kid wins'],[mysteryCard(),'mystery colleague'],[winsCard(),'wins']].filter(x=>x[0]);
