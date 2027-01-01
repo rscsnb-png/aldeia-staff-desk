@@ -1,0 +1,34 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Aldeia · Parent consent</title><meta name="robots" content="noindex">
+<style>body{margin:0;background:#e8e8e0;color:#333;font:15px/1.5 -apple-system,"Segoe UI",Arial,sans-serif}.w{max-width:640px;margin:0 auto;padding:16px}.c{background:#fafaf8;border:1px solid #d5d5cd;border-radius:14px;padding:16px 18px;margin-bottom:12px}
+h1{font-size:20px;margin:0 0 4px}h4{margin:12px 0 4px;font-size:15px}ul{margin:4px 0 4px 20px;padding:0}p{margin:6px 0}.m{color:#666;font-size:13px}label.t{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid #e1e1d9}label.t input{width:22px;height:22px;margin-top:1px;flex:0 0 auto}
+.f{display:flex;flex-direction:column;gap:4px;margin:10px 0}.f input,.f select{font:inherit;padding:9px 10px;border:1px solid #b0b0a8;border-radius:10px;background:#fff}button{font:inherit;font-weight:700;border:0;border-radius:12px;background:#23729f;color:#fff;padding:13px 18px;width:100%;cursor:pointer}button:disabled{opacity:.6}
+.err{color:#a12b20;font-weight:600;min-height:1.2em}.ok{color:#1f6b3a}</style></head><body><div class="w" id="app"><div class="c"><p>Loading…</p></div></div>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>
+const FB_CONFIG={apiKey:"AIzaSyAtaaaOhrdN-3Nk5JATkIs34USa8DL4h9s",authDomain:"aldeia-staff-desk.firebaseapp.com",projectId:"aldeia-staff-desk",storageBucket:"aldeia-staff-desk.firebasestorage.app",messagingSenderId:"191592119419",appId:"1:191592119419:web:f8b7a024df307ad65c76de"};
+const PFX=location.pathname.includes('/pilot/')?'pilot_':'';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function md(t){let h='',ul=false;String(t||'').split('\n').forEach(l=>{l=l.trim();const b=x=>esc(x).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');if(l.startsWith('- ')){if(!ul){h+='<ul>';ul=true}h+='<li>'+b(l.slice(2))+'</li>';return}if(ul){h+='</ul>';ul=false}if(l.startsWith('### '))h+='<h4>'+b(l.slice(4))+'</h4>';else if(l)h+='<p>'+b(l)+'</p>'});if(ul)h+='</ul>';return h}
+const app=document.getElementById('app'),t=new URLSearchParams(location.search).get('t')||'';
+firebase.initializeApp(FB_CONFIG);const db=firebase.firestore();
+(async()=>{if(!t){app.innerHTML='<div class="c"><h1>Link not complete</h1><p>Please use the full link Aldeia sent you.</p></div>';return}
+ let inv;try{const d=await db.collection(PFX+'pinvite').doc(t).get();if(!d.exists)throw 0;inv=d.data()}catch(e){app.innerHTML='<div class="c"><h1>This link does not work</h1><p>It may have expired. Please ask Aldeia for a new link.</p></div>';return}
+ const k=esc(inv.childFirst||'your child');
+ app.innerHTML=`<div class="c"><h1>Aldeia · how we look after ${k}'s and your information</h1><p class="m">Aldeia NeuroBehaviour Institute · privacy notice version ${esc(inv.v||1)}</p>${md(inv.text)}</div>
+ <div class="c"><h4>Your consent</h4><p class="m">Tick each box you agree to. You can change your mind at any time by asking Aldeia.</p>
+ <label class="t"><input type="checkbox" id="c1"><span>I agree that Aldeia may keep and use ${k}'s and my information as described above.</span></label>
+ <label class="t"><input type="checkbox" id="c2"><span>I agree to receive messages from Aldeia (updates, reports, reminders) by WhatsApp, SMS or email.</span></label>
+ <label class="t"><input type="checkbox" id="c3"><span>I agree that photos of ${k} may be taken and shared with me in the app.</span></label>
+ <label class="t"><input type="checkbox" id="c4"><span>I agree that photos of ${k} may be used in Aldeia's newsletters or social media. This is separate and optional.</span></label>
+ <div class="f"><label for="nm">Your full name</label><input id="nm" autocomplete="name"></div>
+ <div class="f"><label for="rl">Relationship to ${k}</label><select id="rl"><option>Mother</option><option>Father</option><option>Legal guardian</option><option>Other</option></select></div>
+ <p class="err" id="er" aria-live="polite"></p><button id="go">I agree · send</button></div>`;
+ document.getElementById('go').onclick=async()=>{const er=document.getElementById('er'),nm=document.getElementById('nm').value.trim();er.textContent='';
+  if(!document.getElementById('c1').checked){er.textContent='Please tick the first box so Aldeia can keep your child\'s school records, or contact Aldeia to talk about it.';return}
+  if(nm.length<3){er.textContent='Please type your full name.';return}
+  const b=document.getElementById('go');b.disabled=true;b.textContent='Sending…';
+  try{await db.collection(PFX+'pconsent').doc(t).set({childId:inv.childId,name:nm,rel:document.getElementById('rl').value,ticks:{data:true,msg:document.getElementById('c2').checked,photo:document.getElementById('c3').checked,social:document.getElementById('c4').checked},at:new Date().toISOString(),v:inv.v||1,via:'online'});
+   app.innerHTML=`<div class="c"><h1 class="ok">Thank you, ${esc(nm.split(' ')[0])}</h1><p>Your consent for ${k} has been saved with today's date. You can close this page.</p><p class="m">Want to change something later? Contact Aldeia and we will send you a new link.</p></div>`}
+  catch(e){b.disabled=false;b.textContent='I agree · send';er.textContent='This consent was already given with this link, or the connection failed. Please try again, or ask Aldeia for a new link.'}}
+})();
+</script></body></html>
