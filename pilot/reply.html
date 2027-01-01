@@ -1,0 +1,24 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Aldeia · Messages</title><meta name="robots" content="noindex">
+<style>body{margin:0;background:#e8e8e0;color:#333;font:15px/1.5 -apple-system,"Segoe UI",Arial,sans-serif}.w{max-width:640px;margin:0 auto;padding:16px}.c{background:#fafaf8;border:1px solid #d5d5cd;border-radius:14px;padding:16px 18px;margin-bottom:12px}
+h1{font-size:19px;margin:0 0 4px}.m{color:#666;font-size:13px}.ms{display:flex;flex-direction:column;gap:8px;margin:10px 0}.b{padding:9px 12px;border-radius:14px;max-width:85%}.p{background:#dbe9fb;align-self:flex-end}.s{background:#fff;border:1px solid #e1e1d9;align-self:flex-start}
+textarea{width:100%;box-sizing:border-box;font:inherit;padding:10px;border:1px solid #b0b0a8;border-radius:10px;min-height:90px}button{font:inherit;font-weight:700;border:0;border-radius:12px;background:#23729f;color:#fff;padding:13px 18px;width:100%;cursor:pointer;margin-top:8px}button:disabled{opacity:.6}.err{color:#a12b20;font-weight:600;min-height:1.2em}</style></head><body><div class="w" id="app"><div class="c"><p>Loading…</p></div></div>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>
+const FB_CONFIG={apiKey:"AIzaSyAtaaaOhrdN-3Nk5JATkIs34USa8DL4h9s",authDomain:"aldeia-staff-desk.firebaseapp.com",projectId:"aldeia-staff-desk",storageBucket:"aldeia-staff-desk.firebasestorage.app",messagingSenderId:"191592119419",appId:"1:191592119419:web:f8b7a024df307ad65c76de"};
+const PFX=location.pathname.includes('/pilot/')?'pilot_':'';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=a=>{try{return new Date(a).toLocaleString('en-ZA',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}catch(e){return ''}};
+const app=document.getElementById('app'),t=new URLSearchParams(location.search).get('t')||'';
+firebase.initializeApp(FB_CONFIG);const db=firebase.firestore(),ref=db.collection(PFX+'pthread').doc(t);let th=null;
+function draw(){const ms=th.msgs||[];app.innerHTML=`<div class="c"><h1>Messages with Aldeia about ${esc(th.childFirst||'your child')}</h1><p class="m">For ${esc(th.parentName||'you')}. Your child's teacher reads these in the Aldeia app. Messages are school records and may be read by Aldeia's management.</p>
+ <div class="ms">${ms.length?ms.map(m=>`<div class="b ${m.from==='parent'?'p':'s'}"><div class="m">${m.from==='parent'?'You':'Aldeia'} · ${esc(fmt(m.at))}</div>${esc(m.text).replace(/\n/g,'<br>')}</div>`).join(''):'<p class="m">No messages yet. Write the first one below.</p>'}</div>
+ <label for="tx" class="m">Your message</label><textarea id="tx" maxlength="1500" placeholder="Type your message to the teacher"></textarea><p class="err" id="er" aria-live="polite"></p><button id="go">Send</button><p class="m">For anything urgent, please phone Aldeia.</p></div>`;
+ document.getElementById('go').onclick=send}
+async function load(){const d=await ref.get();if(!d.exists)throw 0;th=d.data();draw()}
+async function send(){const er=document.getElementById('er'),v=document.getElementById('tx').value.trim();er.textContent='';if(!v){er.textContent='Type a message first.';return}
+ const b=document.getElementById('go');b.disabled=true;b.textContent='Sending…';
+ try{const d=await ref.get();const cur=d.data().msgs||[];const now=new Date().toISOString();await ref.update({msgs:[...cur,{from:'parent',text:v,at:now}],at:now});await load()}
+ catch(e){b.disabled=false;b.textContent='Send';er.textContent='Could not send. Check your connection and try again.'}}
+(async()=>{if(!t){app.innerHTML='<div class="c"><h1>Link not complete</h1><p>Please use the full link Aldeia sent you.</p></div>';return}
+ try{await load()}catch(e){app.innerHTML='<div class="c"><h1>This link does not work</h1><p>Please ask Aldeia for a new link.</p></div>'}})();
+</script></body></html>
