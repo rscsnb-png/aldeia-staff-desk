@@ -828,6 +828,12 @@ div.tgc{cursor:default}.tgc span{font-size:10.5px;opacity:.85}
 .li.liedit{background:#fff3c4;border-radius:10px}
 .li[id^=li-]{scroll-margin-top:80px}
 .stickact{position:sticky;bottom:calc(74px + env(safe-area-inset-bottom,0px));z-index:5;background:#fffbea;padding:8px 0 4px;margin-bottom:0;box-shadow:0 -6px 8px -6px rgba(0,0,0,.15)}
+
+.bpall{display:flex;gap:6px;justify-content:flex-end;margin:2px 0 6px}
+.bph.bptog{cursor:pointer;user-select:none}.bph .xpm{display:inline-grid;place-items:center;width:22px;height:22px;border:1.5px solid var(--line-strong);border-radius:50%;font-weight:700;flex:none}
+.bpshut .bph{border-bottom:0}
+.pslim.dlrow .crow{border-left-color:#c0392b;background:#fdf0ee}
+.dlate{font-size:12px;font-weight:600;color:#a12b20;margin:1px 0 4px 10px}
 </style>
 </head>
 <body>
@@ -880,7 +886,7 @@ const PILOT=!!window.__PILOT;
 const PILOTNOTE=PILOT&&!!window.__PILOTNOTE;
 const ISTEST=!!window.__ISTEST;
 const ONPILOT=location.pathname.includes('/pilot/');
-const VERSION='2.20.2-pilot';
+const VERSION='2.20.3-pilot';
 try{const ve=document.getElementById('ver');if(ve)ve.textContent='v'+VERSION}catch(e){}
 const COLLS=['branches','staff','children','grades','curriculum','topics','periods','breaks','resp','online','attendance','terms','clock','announce','requests','contacts','groups','papprove','mood','leavereq','incidents','maint','ibhide','tests','leave','holidays','entries','plans','signoffs','plocks','feedback','replies','log','stutests','kudos','wins','kidwins','stamps','wxmood','schoolhol','acks','lessons','meetings','pinvite','pconsent','kidnotes','handover','marks','goals','goalticks','reports','pupd','pthread','pphotos','certs','pbook'];
 const S={settings:{}}; COLLS.forEach(c=>S[c]=[]);
@@ -1767,6 +1773,7 @@ function ntfItems(){const out=[],me=ui.me;
     S.leavereq.forEach(r=>{if(r.staffId===me&&r.decidedAt)out.push([r.decidedAt,'Leave '+r.status])});
     S.papprove.forEach(r=>{if(r.staffId===me&&r.decidedAt)out.push([r.decidedAt,'Week '+isoWeek(parse(r.ws))+' planning '+(r.status==='approved'?'approved':'needs changes')])});
     S.announce.forEach(a=>out.push([a.at,(a.important?'Important: ':'Announcement: ')+a.title]));
+    if(PILOT)lateDuties(todayIso()).forEach(x=>out.push([todayIso()+'T'+(oEnd(x.i.r)||'08:00')+':00','Not done yet: '+x.i.r.text]));
     if(PILOTNOTE)certAlerts().forEach(a=>out.push([iso(addDays(parse(a.c.expires),-30))+'T08:00:00','Certificate: '+a.txt]));
     if(PILOTNOTE&&feat('pbook'))S.pbook.filter(b=>b.staffId===me).forEach(b=>(b.slots||[]).filter(x=>x.by&&x.at).forEach(x=>out.push([x.at,`Parent meeting booked: ${x.by} · ${fmt(x.d)} ${x.s}`])));
     if(PILOTNOTE&&feat('preply'))myThreads().forEach(x=>{(x.t.msgs||[]).filter(m=>m.from==='parent').forEach(m=>out.push([m.at,`${x.t.parentName} (parent of ${x.t.childFirst}): ${m.text.slice(0,80)}`]))});
@@ -1774,6 +1781,7 @@ function ntfItems(){const out=[],me=ui.me;
       testsFor(me).forEach(x=>{const st=new Date(parse(x.date).getTime()-(Number(x.lead)||3)*864e5);st.setHours(7,0,0,0);const at=st.toISOString();if(at<=nowI)out.push([at,`Test reminder: ${tName(x.topicId)||x.title||'Test'} on ${fmt(x.date)}${x.time?' at '+x.time:''} · tap Got it`])});
       S.leave.forEach(l=>{if(l.coverId===me&&l.to>=todayIso()){const at=l.at||(l.from+'T06:00:00');out.push([at,`You are covering ${nm('staff',l.staffId)} on ${fmt(l.from)}${l.to&&l.to!==l.from?' – '+fmt(l.to):''}`])}});
       const n=new Date();if(n.getDay()===4&&n.getHours()>=8){const nws=weekDates(addDays(mondayOf(n),7));if(hasLessons(me,nws)){const g=lesGaps(me,nws).length;const t8=new Date(n);t8.setHours(8,0,0,0);if(g)out.push([t8.toISOString(),`Plan next week: ${g} lesson${g>1?'s':''} still to plan · due Friday 12:00`])}}}}
+  if(ui.isMgr&&PILOT){const l=lateDuties(todayIso());if(l.length)out.push([todayIso()+'T'+l.map(x=>oEnd(x.i.r)||'08:00').sort().pop()+':00',`${l.length} responsibilit${l.length>1?'ies':'y'} not done: ${[...new Set(l.map(x=>x.s.first||staffLabel(x.s)))].join(', ')}`])}
   if(ui.isMgr&&PILOTNOTE)certAlerts().forEach(a=>out.push([iso(addDays(parse(a.c.expires),-30))+'T08:00:00','Certificate: '+a.txt]));
   if(ui.isMgr&&PILOTNOTE&&feat('preply'))myThreads().forEach(x=>{(x.t.msgs||[]).filter(m=>m.from==='parent').forEach(m=>out.push([m.at,`Parent message · ${x.t.parentName} (${x.t.childFirst}): ${m.text.slice(0,80)}`]))});
   if(ui.isMgr&&PILOTNOTE){absAlerts().filter(a=>a.last).forEach(a=>out.push([a.last+'T09:00:00','Absence alert: '+a.txt]));slipAlerts().forEach(a=>out.push([a.at,'Marks: '+a.txt]));
@@ -2008,11 +2016,20 @@ function testCard(r,isOpen){const t=r.o,due=!t.done&&t.date===todayIso(),x=[t.ti
 function grpRowP(g,l){const k='g'+hashI(g).toString(36),open=ui.grpOpen===k,f=l[0],title=f.i?f.i.r.text:f.p.text,time=f.i?timeRange(f.i.r):timeRange(f.p);
   const dn=l.filter(x=>x.i?(entryMap[ekey(x.i.r,x.i.date,x.i.sid)]||{}).done:x.p.done).length,all=dn===l.length;
   return `<div class="crow cq grow${all?' cdone':''}"><span class="ctime">${esc(time)}</span><button class="ctx gtap" data-act="grptog" data-k="${k}" aria-expanded="${open}"><span class="ctt">${esc(title)} <span class="npill nall">${grpLabel(l.length)}</span></span><span class="cmeta"><span class="ctr">${esc(time)}</span> · ${f.i?'Task':'Plan'} · ${dn}/${l.length} done · ${open?'tap to close':'tap to see who'}</span></button><span class="gcnt${all?' ok':''}">${all?'✓ ':''}${dn}/${l.length}</span></div>${open?`<div class="gsub">${l.map(x=>x.i?chkRowTask(x.i):chkRowPlan(x.p)).join('')}</div>`:''}`}
-function byPersonHtml(d,tk,ps,ts){const st=scopeStaff();let h='<div class="bperson">';
+
+/* responsibilities done / late */
+function nowHM(){const n=new Date();return String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0')}
+function dutyState(i){const e=entryMap[ekey(i.r,i.date,i.sid)]||{};if(e.done)return 'done';if(i.st==='off')return 'off';const t=todayIso();if(i.date<t)return 'late';if(i.date>t)return 'open';const en=oEnd(i.r)||oStart(i.r);return en&&en!=='99'&&en<=nowHM()?'late':'open'}
+function lateDuties(d){const out=[];if(!PILOT)return out;const sv=ui.f.staff;const who=ui.isMgr?scopeStaff():[byId('staff',ui.me)].filter(Boolean);
+  who.forEach(x=>{ui.f.staff=x.id;let its=[];try{its=itemsFor([d]).filter(i=>i.r&&(i.cover?i.cover===x.id:i.sid===x.id))}catch(e){}its.forEach(i=>{if(dutyState(i)==='late')out.push({s:x,i})})});ui.f.staff=sv;return out}
+function lateLine(d){if(!PILOT||d!==todayIso())return '';const l=lateDuties(d);if(!l.length)return '';const names=[...new Set(l.map(x=>x.s.first||staffLabel(x.s)))];
+  return `<button class="hal hal-bd" data-act="latego" data-d="${d}"><b>⚠ ${l.length} responsibilit${l.length>1?'ies':'y'} not done</b><span> · ${esc(ui.isMgr?names.slice(0,4).join(', ')+(names.length>4?' +'+(names.length-4):''):l.slice(0,2).map(x=>x.i.r.text).join(', '))}</span></button>`}
+function bpClosed(){if(!ui.bpC){try{ui.bpC=new Set(JSON.parse(lsGet('bpclosed')||'[]'))}catch(e){ui.bpC=new Set()}}return ui.bpC}
+function byPersonHtml(d,tk,ps,ts){const st=scopeStaff(),bc=bpClosed();let h=`<div class="bperson"><div class="bpall"><button class="btn xs" data-act="bpall" data-v="0">+ Open everyone</button><button class="btn xs" data-act="bpall" data-v="1">− Close everyone</button></div>`;
   if(ts.length)h+=`<div class="bpsec"><div class="bph"><b>Tests</b></div>${ts.map(t=>ISTEST?testRowP(t):testRow(t)).join('')}</div>`;
   st.forEach(x=>{const a=tk.filter(i=>(i.cover||i.sid)===x.id),b=ps.filter(p=>p.staffId===x.id&&!inLes(p)),n=a.length+b.length,dn=a.filter(i=>(entryMap[ekey(i.r,i.date,i.sid)]||{}).done).length+b.filter(p=>p.done).length,hl=holOf(d,x.id),lv=leaveOf(x.id,d);
-    const rows=[...lessonsFor(d,x.id).filter(l=>l.kind==='les').map(l=>({s:l.start,h:lesRowP(l,d,x.id)})),...a.map(i=>({s:oStart(i.r),h:chkRowTask(i)})),...b.map(p=>({s:oStart(p),h:chkRowPlan(p)}))].sort((p,q)=>p.s.localeCompare(q.s));const lg=lesGaps(x.id,[d]).length;
-    h+=`<div class="bpsec"><div class="bph">${spill(x.id)}<b>${esc(staffLabel(x))}</b><span class="small muted">${hl?esc(hl.name):lv?'On leave':n?`${n} item${n>1?'s':''} · ${dn} done`:''}</span>${lg?`<span class="pill missed">${lg} lesson${lg>1?'s':''} not planned</span>`:!n&&!hl&&!lv&&!lessonsFor(d,x.id).length?'<span class="pill missed">Nothing planned</span>':''}</div>${rows.map(r=>`<div class="pslim">${r.h}</div>`).join('')}</div>`});
+    const rows=[...lessonsFor(d,x.id).filter(l=>l.kind==='les').map(l=>({s:l.start,h:lesRowP(l,d,x.id)})),...a.map(i=>{const ds=dutyState(i);return {s:oStart(i.r),h:chkRowTask(i)+(ds==='late'?`<div class="dlate">⚠ Not done${i.date===todayIso()&&oEnd(i.r)?' · was due by '+esc(oEnd(i.r)):''}</div>`:''),c:ds==='late'?' dlrow':''}}),...b.map(p=>({s:oStart(p),h:chkRowPlan(p)}))].sort((p,q)=>p.s.localeCompare(q.s));const lg=lesGaps(x.id,[d]).length,dl=a.filter(i=>dutyState(i)==='late').length,dd=a.filter(i=>dutyState(i)==='done').length,shut=bc.has(x.id);
+    h+=`<div class="bpsec${shut?' bpshut':''}"><div class="bph bptog" role="button" tabindex="0" data-act="bptog" data-s="${x.id}" aria-expanded="${!shut}"><span class="xpm" aria-hidden="true">${shut?'+':'−'}</span>${spill(x.id)}<b>${esc(staffLabel(x))}</b><span class="small muted">${hl?esc(hl.name):lv?'On leave':n?`${n} item${n>1?'s':''} · ${dn} done`:''}</span>${lg?`<span class="pill missed">${lg} lesson${lg>1?'s':''} not planned</span>`:!n&&!hl&&!lv&&!lessonsFor(d,x.id).length?'<span class="pill missed">Nothing planned</span>':''}${dl?`<span class="pill missed">⚠ ${dl} dut${dl>1?'ies':'y'} not done</span>`:a.length&&dd===a.length?'<span class="pill done">✓ Duties done</span>':''}</div>${shut?'':rows.map(r=>`<div class="pslim${r.c||''}">${r.h}</div>`).join('')}</div>`});
   return h+'</div>'}
 function ttScroll(){if(ui.day!=='all')return;const w=panel.querySelector('.ttwrap'),c=panel.querySelector('.tth.ttoday');if(!w||!c||w.scrollWidth<=w.clientWidth+4||w.dataset.sc)return;w.dataset.sc='1';w.scrollLeft=Math.max(0,c.parentElement.offsetLeft-52)}
 function ttSwipe(dir){const ds=weekDates(ui.ws);let i=ds.indexOf(ui.day);if(i<0)return;i+=dir;if(i<0){ui.ws=addDays(ui.ws,-7);ui.day=weekDates(ui.ws)[4]}else if(i>4){ui.ws=addDays(ui.ws,7);ui.day=weekDates(ui.ws)[0]}else ui.day=ds[i];ui.ttGrp=null;render()}
@@ -2367,7 +2384,7 @@ function vHome(){
   let h=`<div class="hhead"><div class="hgreet">${greet}</div><div class="hdrow"><div><div class="hdate">${DAYS_LONG[parse(d).getDay()]} ${parse(d).getDate()} ${MON_LONG[parse(d).getMonth()]}${d!==t?` <button class="hlink" data-act="htoday">Back to today</button>`:''}</div><div class="hweek">Week ${isoWeek(parse(d))}${termLabel(d)}</div></div>
     <div class="harrows"><button aria-label="Previous day" data-act="hday" data-n="-1">‹</button><button aria-label="Next day" data-act="hday" data-n="1">›</button></div></div>
     ${PILOTNOTE?homeStrip(d):''}<div class="hprog"${PILOTNOTE?' hidden':''}><div class="row spread"><b>${dn} of ${tot} done</b><b>${pct(dn,tot)}%</b></div><div class="hbar"><i style="width:${pct(dn,tot)}%"></i></div></div></div>`;
-  h+=PILOT?thuReminder()+homeNoticeLine()+(ntfState()==='default'&&!lsGet('ntfhide')?`<div class="ntfslim">${ntfRow()}<button class="iconx" data-act="ntfhide" aria-label="Hide">×</button></div>`:'')+calReminder()+(PILOTNOTE&&d===todayIso()&&certAlerts().length?`<button class="dutyl" data-act="tab" data-t="train" style="width:100%;text-align:left;cursor:pointer"><span aria-hidden="true">🎓</span><span><b>${certAlerts().length} certificate${certAlerts().length>1?'s':''} to renew</b> · ${esc(certAlerts().slice(0,2).map(a=>a.txt).join(' · '))}</span></button>`:'')+moodToday(d)+notOnApp()+pupdLine(d)+handoverCards(d)+dutyStrip(d)+holNote(d)+(feat('bday')?bdBar(d):'')+eodCard(d):`<div class="halerts">${backupDue()}${fbNotice()}${homeMissed()}${homeBday()}${reminders()}</div>`;
+  h+=PILOT?thuReminder()+homeNoticeLine()+(ntfState()==='default'&&!lsGet('ntfhide')?`<div class="ntfslim">${ntfRow()}<button class="iconx" data-act="ntfhide" aria-label="Hide">×</button></div>`:'')+calReminder()+(PILOTNOTE&&d===todayIso()&&certAlerts().length?`<button class="dutyl" data-act="tab" data-t="train" style="width:100%;text-align:left;cursor:pointer"><span aria-hidden="true">🎓</span><span><b>${certAlerts().length} certificate${certAlerts().length>1?'s':''} to renew</b> · ${esc(certAlerts().slice(0,2).map(a=>a.txt).join(' · '))}</span></button>`:'')+lateLine(d)+moodToday(d)+notOnApp()+pupdLine(d)+handoverCards(d)+dutyStrip(d)+holNote(d)+(feat('bday')?bdBar(d):'')+eodCard(d):`<div class="halerts">${backupDue()}${fbNotice()}${homeMissed()}${homeBday()}${reminders()}</div>`;
   const rows=[];
   its.forEach(i=>{const k=i.r.id+'|'+i.date+'|'+i.sid,e=entryMap[ekey(i.r,i.date,i.sid)]||{};rows.push({type:'task',key:'t:'+k,k,s:oStart(i.r),e:oEnd(i.r),t:i.r.text,o:i.r,done:i.st==='done',miss:i.st==='missed',who:i.cover||i.sid,cover:i.cover?i.sid:'',lock:signed(i.sid,i.date)&&!ui.mgr,comment:e.comment,photos:e.photos})});
   pls.filter(p=>!inLes(p)).forEach(p=>{const lk=p.staffId!=='*'&&plocked(p.staffId,p.date);rows.push({type:'plan',key:'p:'+p.id,id:p.id,s:oStart(p),e:oEnd(p),t:p.text,o:p,done:!!p.done,who:p.staffId,lock:lk&&!ui.mgr,comment:p.comment,photos:p.photos,cover:coverOf(p)?p.staffId:''})});
@@ -4170,6 +4187,9 @@ const acts={
   bkshare:b=>{const x=byId('pbook',b.dataset.id);if(!x)return;const msg=`Hello! Please choose a time for a ${x.title.toLowerCase()} with ${x.staffFirst} at Aldeia: ${bookLink(x.id)}`;window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`,'_blank')},
   bkcopy:async b=>{try{await navigator.clipboard.writeText(bookLink(b.dataset.id));toast('Link copied')}catch(e){toast(bookLink(b.dataset.id))}},
   bkdel:async b=>{const id=b.dataset.id;if(ui.confirmDel!=='bk'+id){ui.confirmDel='bk'+id;render();return}ui.confirmDel=null;await remove('pbook',id);render()},
+  bptog:b=>{const bc=bpClosed(),id=b.dataset.s;bc.has(id)?bc.delete(id):bc.add(id);lsSet('bpclosed',JSON.stringify([...bc]));render()},
+  bpall:b=>{const bc=bpClosed();bc.clear();if(b.dataset.v==='1')scopeStaff().forEach(x=>bc.add(x.id));lsSet('bpclosed',JSON.stringify([...bc]));render()},
+  latego:b=>{const d=b.dataset.d;acts.tab({dataset:{t:'plan'}});ui.ws=mondayOf(parse(d));ui.plDay=d;if(ui.mgr){ui.plPerson=true;ui.planFull=false;ui.f.staff=''}render()},
   ttimport:async()=>{if(!ui.isMgr)return;if(S.lessons.some(l=>l.src===TT_CT.src)){toast('This timetable is already imported.');return}
     toast('Importing the timetable…');let br=S.branches.find(b=>!b.archived&&/cape/i.test(b.name||''));
     if(!br){const id=newId();br={id,name:'Cape Town',country:'ZA'};await put('branches',id,{name:'Cape Town',country:'ZA'});S.branches=[...S.branches,br]}
