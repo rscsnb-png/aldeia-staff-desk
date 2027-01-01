@@ -860,6 +860,8 @@ div.tgc{cursor:default}.tgc span{font-size:10.5px;opacity:.85}
 #storyov .sts2{max-width:560px;text-align:center;animation:stin .6s ease}#storyov .stbig{font-size:84px;line-height:1}#storyov .stt{font-size:26px;font-weight:800;margin-top:14px;line-height:1.25}#storyov .sts3{margin-top:10px;opacity:.85}
 #storyov .stx{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.2);color:#fff;border:0;border-radius:50%;width:40px;height:40px;font-size:24px}#storyov .stdots{position:absolute;bottom:24px;font-size:13px;opacity:.8}
 @keyframes stin{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+.mdrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 10px;border-radius:10px;background:#fafaf8;margin-top:4px;font:inherit;color:inherit}
 </style>
 </head>
 <body>
@@ -915,7 +917,7 @@ const PILOT=!!window.__PILOT;
 const PILOTNOTE=PILOT&&!!window.__PILOTNOTE;
 const ISTEST=!!window.__ISTEST;
 const ONPILOT=location.pathname.includes('/pilot/');
-const VERSION='2.22.0-pilot';
+const VERSION='2.22.1-pilot';
 try{const ve=document.getElementById('ver');if(ve)ve.textContent='v'+VERSION}catch(e){}
 const COLLS=['branches','staff','children','grades','curriculum','topics','periods','breaks','resp','online','attendance','terms','clock','announce','requests','contacts','groups','papprove','mood','leavereq','incidents','maint','ibhide','tests','leave','holidays','entries','plans','signoffs','plocks','feedback','replies','log','stutests','kudos','wins','kidwins','stamps','wxmood','schoolhol','acks','lessons','meetings','pinvite','pconsent','kidnotes','handover','marks','goals','goalticks','reports','pupd','pthread','pphotos','certs','pbook','bdcard','shout','gwcard','why','cheer','letters','voices'];
 const S={settings:{}}; COLLS.forEach(c=>S[c]=[]);
@@ -3014,7 +3016,8 @@ function moodToday(d){if(!ui.isMgr||!PILOT)return '';const w=parse(d).getDay();i
   const low=ms.filter(m=>m.mood<=2).sort((a,b)=>a.mood-b.mood),avg=Math.round(ms.reduce((a,m)=>a+m.mood,0)/ms.length*10)/10;
   return `<div class="card mdt"><div class="row spread"><b>Children's mood${d===todayIso()?' today':' · '+esc(fmt(d))}</b><span class="small muted">${ms.length} of ${kids.length} recorded · average ${avg}/5</span></div>
   <div class="wxcnt">${MOODS.slice().reverse().map(([v,e,l])=>`<span class="wxk"><span aria-hidden="true">${e}</span> ${ms.filter(m=>m.mood===v).length} <small>${esc(l.split('· ')[1])}</small></span>`).join('')}</div>
-  ${low.length?low.map(m=>{const c=byId('children',m.childId)||{},mo=MOODS.find(k=>k[0]===m.mood);return `<button class="wxlow" style="width:100%;border:0;cursor:pointer;text-align:left" data-act="goto" data-k="child" data-v="${m.childId}"><span>${mo[1]} ${esc(c.name||'')}</span><span class="small muted">${esc(mo[2].split('· ')[1])} · by ${esc(kudoName(m.by))} ›</span></button>`}).join(''):'<div class="small ok">✓ No child is sad or upset.</div>'}</div>`}
+  ${ms.slice().sort((a,b)=>a.mood-b.mood||nm('children',a.childId).localeCompare(nm('children',b.childId))).map(m=>{const c=byId('children',m.childId)||{},mo=MOODS.find(k=>k[0]===m.mood);return `<button class="${m.mood<=2?'wxlow':'mdrow'}" style="width:100%;border:0;cursor:pointer;text-align:left" data-act="goto" data-k="child" data-v="${m.childId}"><span>${mo[1]} ${esc(c.name||'')}</span><span class="small muted">${esc(mo[2].split('· ')[1])} · by ${esc(kudoName(m.by))} ›</span></button>`}).join('')}
+  ${low.length?'':'<div class="small ok">✓ No child is sad or upset.</div>'}${(()=>{const nr=kids.filter(c=>!ms.some(m=>m.childId===c.id));return nr.length?`<div class="small muted" style="margin-top:4px">Not recorded yet: ${nr.map(c=>esc(firstName(c.name))).join(', ')}</div>`:''})()}</div>`}
 
 /* ---------- batch E ---------- */
 function winGate(){if(!PILOT||!loaded||!feat('winforce')||!feat('extras')||ui.viewing)return '';const n=NOW();if(n.getDay()!==5)return '';const t=todayIso(),me=ui.me||(ui.isMgr?'manager':'');if(!me)return '';
