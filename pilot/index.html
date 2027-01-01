@@ -834,6 +834,17 @@ div.tgc{cursor:default}.tgc span{font-size:10.5px;opacity:.85}
 .bpshut .bph{border-bottom:0}
 .pslim.dlrow .crow{border-left-color:#c0392b;background:#fdf0ee}
 .dlate{font-size:12px;font-weight:600;color:#a12b20;margin:1px 0 4px 10px}
+
+.fnote{font-size:11px;font-weight:400;color:var(--muted);font-style:italic}
+.wxnames{margin:6px 0 2px;display:flex;flex-direction:column;gap:2px}
+.wingate textarea{font:inherit;padding:10px;border:1px solid var(--line-strong);border-radius:10px}
+.bdtc{background:linear-gradient(160deg,#fff3f8,#f3f0ff);border-color:#e7c7dc}.bdth{font-size:22px;font-weight:800;text-align:center;color:#8a2d6b}
+.bdtl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px}.bdtm{border-radius:12px;padding:9px 11px;background:#fff}.bdtm small{display:block;color:var(--muted);margin-top:3px}
+.bdtm.b0{background:#fff7d6}.bdtm.b1{background:#e6f4ff}.bdtm.b2{background:#eaf7ea}.bdtm.b3{background:#fde9ef}
+.bdtp{border-left:4px solid #d8579f}
+.shoutc .shq{background:#fff8e1;border-radius:10px;padding:8px 10px;margin-top:6px;font-style:italic}.shq small{display:block;font-style:normal;color:var(--muted);margin-top:3px}
+.racer{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid var(--line)}
+.btn.latebtn{background:#f3c44f;border-color:#d9a72a;color:#4a3500}
 </style>
 </head>
 <body>
@@ -886,9 +897,9 @@ const PILOT=!!window.__PILOT;
 const PILOTNOTE=PILOT&&!!window.__PILOTNOTE;
 const ISTEST=!!window.__ISTEST;
 const ONPILOT=location.pathname.includes('/pilot/');
-const VERSION='2.20.3-pilot';
+const VERSION='2.21.0-pilot';
 try{const ve=document.getElementById('ver');if(ve)ve.textContent='v'+VERSION}catch(e){}
-const COLLS=['branches','staff','children','grades','curriculum','topics','periods','breaks','resp','online','attendance','terms','clock','announce','requests','contacts','groups','papprove','mood','leavereq','incidents','maint','ibhide','tests','leave','holidays','entries','plans','signoffs','plocks','feedback','replies','log','stutests','kudos','wins','kidwins','stamps','wxmood','schoolhol','acks','lessons','meetings','pinvite','pconsent','kidnotes','handover','marks','goals','goalticks','reports','pupd','pthread','pphotos','certs','pbook'];
+const COLLS=['branches','staff','children','grades','curriculum','topics','periods','breaks','resp','online','attendance','terms','clock','announce','requests','contacts','groups','papprove','mood','leavereq','incidents','maint','ibhide','tests','leave','holidays','entries','plans','signoffs','plocks','feedback','replies','log','stutests','kudos','wins','kidwins','stamps','wxmood','schoolhol','acks','lessons','meetings','pinvite','pconsent','kidnotes','handover','marks','goals','goalticks','reports','pupd','pthread','pphotos','certs','pbook','bdcard','shout'];
 const S={settings:{}}; COLLS.forEach(c=>S[c]=[]);
 let entryMap={}, soMap={}, db=null, dl=null, assets=null, photoOk=false, loaded=false, dbState='loading';
 const lsGet=k=>{try{return localStorage.getItem('asd_'+k)}catch(e){return null}};
@@ -1165,7 +1176,7 @@ function render(){
     if(ONPILOT&&signedIn()&&ui.tab!=='home') h+=`<div class="pilotbar"><b>Test pilot</b> · test data only. Your real Staff Desk is not affected.</div>`;
     if(PILOT&&signedIn()&&ui.tab!=='home'&&!navigator.onLine) h+=`<div class="banner"><b>You're offline</b><span class="small">Changes are saved on this phone and sent when you're back online.</span></div>`;
     if(ui.viewing) h+=`<div class="banner" style="background:var(--accent-soft)"><div class="row spread"><b>Viewing as ${esc(nm('staff',ui.me))}</b><button class="btn sm primary" data-act="viewexit">↩ Back to manager</button></div></div>`;
-    if(!signedIn()) h+=vGate(); else if(termsGate()){h+=termsGate()} else {if(ui.acct)h+=acctCard(); if(PILOTNOTE&&['reg','time','inc'].includes(ui.tab))h+=`<div class="qtop">${qBar(ui.tab)}</div>`; h+=VIEWS[ui.tab]();}
+    if(!signedIn()) h+=vGate(); else if(termsGate()){h+=termsGate()} else if(winGate()){h+=winGate()} else {if(ui.acct)h+=acctCard(); if(PILOTNOTE&&['reg','time','inc'].includes(ui.tab))h+=`<div class="qtop">${qBar(ui.tab)}</div>`; h+=VIEWS[ui.tab]();}
     panel.innerHTML=h+(PILOTNOTE?testSheet():'')+(ui.viewing?`<button class="vwpill" data-act="viewexit">↩ Back to manager</button>`:'');
     setTimeout(PILOTNOTE?()=>{if(!ntcModal())ydayModal()}:ydayModal,0);setTimeout(handleClock,0);
     for(const id in saved){if([...ui.clear].some(p=>id.startsWith(p)))continue;const el=document.getElementById(id);if(!el)continue;
@@ -2195,13 +2206,14 @@ function confetti(){const box=document.createElement('div');box.className='confb
 function celebrate(){if(!fun()||!ui.me)return;const d=todayIso(),x=dayStat(ui.me,d),k='conf_'+ui.me+'_'+d;if(x.tot&&x.done===x.tot&&lsGet(k)!=='1'){lsSet(k,'1');confetti();toast('All done for today! 🎉 Well done.',4000)}}
 /* 12 high-fives */
 const KUDO=['Thanks for covering','Great lesson today','Team player','You made my day','Thanks for the help'];
+const MYSK=['💪 You got this!','🌟 Enjoy your week!','🚀 Keep going, you\'re doing great','☕ You deserve a coffee',...KUDO];
 const kudoName=x=>x==='manager'?'Manager':(nm('staff',x)||'');
 function kudosIn(){const me=ui.me||'manager',seen=lsGet('kudoseen_'+meKey())||'';return S.kudos.filter(k=>k.to===me&&k.at>seen).sort((a,b)=>b.at.localeCompare(a.at))}
 function kudoCards(){const l=kudosIn();if(!l.length)return '';
   return `<div class="kudos">${l.slice(0,3).map(k=>`<div class="kudo"><span class="kudoi" aria-hidden="true">🙌</span><div><b>${k.mys&&!mysRevealed(k.ws)?'Your mystery colleague':esc(kudoName(k.from))} gave you a high-five${k.mys?' 🎭':''}</b><div class="small">${esc(k.text)}</div></div></div>`).join('')}<button class="btn xs" data-act="kudoseen">Thanks!</button></div>`}
-function kudoForm(){if(!ui.kudo)return `<button class="funbtn" data-act="kudoopen">🙌 High-five a colleague</button>`;
+function kudoForm(){if(!ui.kudo)return `<button class="funbtn" data-act="kudoopen">🙌 High-five a colleague <i class="fnote">only they will see it</i></button>`;
   const me=ui.me||'manager',who=[...(ui.me?[['manager','Manager']]:[]),...liveStaff().filter(x=>x.id!==ui.me).map(x=>[x.id,staffLabel(x)])];
-  return `<div class="card kudof"><div class="row spread"><b>🙌 Give a high-five</b><button class="iconx" data-act="kudox" aria-label="Close">×</button></div>
+  return `<div class="card kudof"><div class="row spread"><b>🙌 Give a high-five <i class="fnote">Only the person you send it to will see it.</i></b><button class="iconx" data-act="kudox" aria-label="Close">×</button></div>
   <select id="tf-kd-to"><option value="">Who?</option>${who.map(([v,l])=>`<option value="${v}">${esc(l)}</option>`).join('')}</select>
   <div class="kdchips">${KUDO.map(t=>`<button type="button" class="chip${ui.kudoT===t?' on':''}" data-act="kudot" data-v="${esc(t)}">${esc(t)}</button>`).join('')}</div>
   <input type="text" id="tf-kd-text" placeholder="Or write your own (optional)"><div class="actions"><button class="btn primary sm" data-act="kudosend">Send high-five</button></div></div>`}
@@ -2297,8 +2309,8 @@ function mysteryCard(){if(!fun())return '';const ws=mysWs(),pr=mysPairs(ws);if(!
     return `<div class="card mysc"><b>🎭 Mystery high-five reveal · week ${isoWeek(parse(ws))}</b>${me?`<div>You were <b>${esc(nm('staff',mine))}</b>'s mystery colleague, and <b>${esc(nm('staff',mineBy))}</b> was yours!</div>`:''}
     <div class="myspairs">${Object.keys(pr).map(a=>`<span class="mysp">${esc(firstName(nm('staff',a)))} → ${esc(firstName(nm('staff',pr[a])))} <small>${sent.filter(k=>k.from===a).length}🙌</small></span>`).join('')}</div></div>`}
   if(!ui.me||!pr[ui.me])return '';const to=pr[ui.me],n=sent.filter(k=>k.from===ui.me).length;
-  return `<div class="card mysc"><b>🎭 Your mystery colleague this week: ${esc(nm('staff',to))}</b><div class="small">Send them secret high-fives. They see "your mystery colleague" until Friday, when everyone finds out who had whom.${n?` You've sent ${n} so far.`:''}</div>
-  <div class="kdchips">${KUDO.map(t=>`<button type="button" class="chip" data-act="mysend" data-v="${esc(t)}">${esc(t)}</button>`).join('')}</div></div>`}
+  return `<div class="card mysc"><b>🎭 Your mystery colleague this week: ${esc(nm('staff',to))}</b><div class="small">Send them a boost this week.${n?` You've sent ${n} so far.`:''}</div><div class="fnote"><i>It's anonymous. Who sent it is only revealed at the end of the week.</i></div>
+  <div class="kdchips">${MYSK.map(t=>`<button type="button" class="chip" data-act="mysend" data-v="${esc(t)}">${esc(t)}</button>`).join('')}</div></div>`}
 
 /* 6 Monday mood board */
 const WX=[['sun','☀️','Sunny','Great week ahead'],['part','⛅','Partly cloudy','Okay'],['rain','🌧️','Rainy','Tough week'],['storm','⛈️','Stormy','Really struggling']];
@@ -2308,6 +2320,7 @@ function wxCard(){if(!fun())return '';const w=new Date().getDay();if(!w||w===6)r
     const low=rs.filter(x=>x.r.w==='rain'||x.r.w==='storm');
     return `<div class="card wxc"><b>🌤 Team forecast · week ${isoWeek(parse(ws))}</b><div class="wxcnt">${WX.map(([k,e,l])=>`<span class="wxk"><span aria-hidden="true">${e}</span> ${rs.filter(x=>x.r.w===k).length} <small>${l}</small></span>`).join('')}</div>
     <div class="small muted">${rs.length} of ${st.length} staff answered. Only you see names.</div>
+    <div class="wxnames">${WX.filter(([k])=>k==='sun'||k==='part').map(([k,e,l])=>{const n=rs.filter(x=>x.r.w===k);return n.length?`<div class="small"><span aria-hidden="true">${e}</span> <b>${l}:</b> ${n.map(x=>esc(x.s.first||staffLabel(x.s))).join(', ')}</div>`:''}).join('')}</div>
     ${low.map(x=>`<div class="wxlow"><span>${WX.find(k=>k[0]===x.r.w)[1]} ${esc(staffLabel(x.s))}</span>${x.r.checked?'<span class="small muted">Checked in ✓</span>':`<button class="btn xs" data-act="wxcheck" data-s="${x.s.id}">Check in</button>`}</div>`).join('')}</div>`}
   if(!ui.me)return '';const r=wxOf(ws,ui.me);
   if(r&&!ui.wxEdit)return w===1?`<div class="small muted wxmine">Your week: ${WX.find(k=>k[0]===r.w)[1]} ${WX.find(k=>k[0]===r.w)[2]} · <button class="hlink" data-act="wxedit">change</button></div>`:'';
@@ -2384,7 +2397,7 @@ function vHome(){
   let h=`<div class="hhead"><div class="hgreet">${greet}</div><div class="hdrow"><div><div class="hdate">${DAYS_LONG[parse(d).getDay()]} ${parse(d).getDate()} ${MON_LONG[parse(d).getMonth()]}${d!==t?` <button class="hlink" data-act="htoday">Back to today</button>`:''}</div><div class="hweek">Week ${isoWeek(parse(d))}${termLabel(d)}</div></div>
     <div class="harrows"><button aria-label="Previous day" data-act="hday" data-n="-1">‹</button><button aria-label="Next day" data-act="hday" data-n="1">›</button></div></div>
     ${PILOTNOTE?homeStrip(d):''}<div class="hprog"${PILOTNOTE?' hidden':''}><div class="row spread"><b>${dn} of ${tot} done</b><b>${pct(dn,tot)}%</b></div><div class="hbar"><i style="width:${pct(dn,tot)}%"></i></div></div></div>`;
-  h+=PILOT?thuReminder()+homeNoticeLine()+(ntfState()==='default'&&!lsGet('ntfhide')?`<div class="ntfslim">${ntfRow()}<button class="iconx" data-act="ntfhide" aria-label="Hide">×</button></div>`:'')+calReminder()+(PILOTNOTE&&d===todayIso()&&certAlerts().length?`<button class="dutyl" data-act="tab" data-t="train" style="width:100%;text-align:left;cursor:pointer"><span aria-hidden="true">🎓</span><span><b>${certAlerts().length} certificate${certAlerts().length>1?'s':''} to renew</b> · ${esc(certAlerts().slice(0,2).map(a=>a.txt).join(' · '))}</span></button>`:'')+lateLine(d)+moodToday(d)+notOnApp()+pupdLine(d)+handoverCards(d)+dutyStrip(d)+holNote(d)+(feat('bday')?bdBar(d):'')+eodCard(d):`<div class="halerts">${backupDue()}${fbNotice()}${homeMissed()}${homeBday()}${reminders()}</div>`;
+  h+=PILOT?thuReminder()+homeNoticeLine()+(ntfState()==='default'&&!lsGet('ntfhide')?`<div class="ntfslim">${ntfRow()}<button class="iconx" data-act="ntfhide" aria-label="Hide">×</button></div>`:'')+calReminder()+(PILOTNOTE&&d===todayIso()&&certAlerts().length?`<button class="dutyl" data-act="tab" data-t="train" style="width:100%;text-align:left;cursor:pointer"><span aria-hidden="true">🎓</span><span><b>${certAlerts().length} certificate${certAlerts().length>1?'s':''} to renew</b> · ${esc(certAlerts().slice(0,2).map(a=>a.txt).join(' · '))}</span></button>`:'')+bdTeamCard(d)+lateLine(d)+moodToday(d)+notOnApp()+pupdLine(d)+handoverCards(d)+dutyStrip(d)+holNote(d)+(feat('bday')?bdBar(d):'')+eodCard(d):`<div class="halerts">${backupDue()}${fbNotice()}${homeMissed()}${homeBday()}${reminders()}</div>`;
   const rows=[];
   its.forEach(i=>{const k=i.r.id+'|'+i.date+'|'+i.sid,e=entryMap[ekey(i.r,i.date,i.sid)]||{};rows.push({type:'task',key:'t:'+k,k,s:oStart(i.r),e:oEnd(i.r),t:i.r.text,o:i.r,done:i.st==='done',miss:i.st==='missed',who:i.cover||i.sid,cover:i.cover?i.sid:'',lock:signed(i.sid,i.date)&&!ui.mgr,comment:e.comment,photos:e.photos})});
   pls.filter(p=>!inLes(p)).forEach(p=>{const lk=p.staffId!=='*'&&plocked(p.staffId,p.date);rows.push({type:'plan',key:'p:'+p.id,id:p.id,s:oStart(p),e:oEnd(p),t:p.text,o:p,done:!!p.done,who:p.staffId,lock:lk&&!ui.mgr,comment:p.comment,photos:p.photos,cover:coverOf(p)?p.staffId:''})});
@@ -2686,6 +2699,12 @@ const FEATURES=[
  ['hq','HQ dashboard','One page comparing branches: planning on time, lessons taught, attendance, incidents and staff on the app, with a PDF for HQ.','Manager'],
  ['certs','Training and certificates','Each staff member\'s training and certificates with expiry dates; reminders a month before anything expires.','Everyone'],
  ['pbook','Parent meeting booking','Open time slots for parent meetings; parents pick a time through a link and it shows on the teacher\'s day.','Everyone'],
+ ['winforce','Friday win (compulsory)','On Friday everyone, manager included, must post their win of the week before using the app. Not asked when on leave or off.','Everyone'],
+ ['bdcard','Team birthday card','A few days before a staff birthday everyone adds one line; on the day the birthday person opens a card with all the messages.','Everyone'],
+ ['shout','Parent shout-outs','Tap ⭐ on a kind parent message in Inbox → Parents to share it with the team in Extras.','Manager shares · everyone sees'],
+ ['regopen','Register opens at 07:55','Today\'s register can\'t be marked before 07:55.','Everyone'],
+ ['regrace','Register race','Each day the fastest person to have every child in their branch marked wins; monthly leaderboard in Extras and on the HQ dashboard.','Everyone'],
+ ['late','Late on the register','A Late button on the register: counts as present, no absence alert, not on report cards.','Everyone'],
  ['reports','Term report cards','One-tap term report per child (attendance, lessons, tests, goals, wins, teacher comment) as PDF.','Everyone']];
 function feat(k){return !((S.settings||{}).off||{})[k]}
 function featSetup(){const off=(S.settings||{}).off||{};
@@ -2910,7 +2929,7 @@ function celebrateBtns(c,ws){const ds=weekDates(ws),st=S.stamps.filter(x=>x.chil
   return `<div class="small"><b>🎉 Celebrate</b></div><div class="chips">${bd?`<button class="chip" data-act="cert" data-c="${c.id}" data-k="bd">🎂 Birthday card</button>`:''}${st.map(x=>`<button class="chip" data-act="cert" data-c="${c.id}" data-k="${x.id}">${esc(x.icon||'⭐')} ${esc(x.title)}</button>`).join('')}</div>`}
 /* parent threads in Inbox */
 function myThreads(){return S.pthread.filter(t=>{if(ui.isMgr)return !ui.f.branch||t.branchId===ui.f.branch;const c=byId('children',t.childId);return c&&(!myBranch()||c.branchId===myBranch())}).map(t=>{const m=t.msgs||[],last=m[m.length-1],seen=lsGet('pts_'+meKey()+'_'+t.id)||'';return {t,last,unread:m.filter(x=>x.from==='parent'&&x.at>seen).length}}).filter(x=>x.last).sort((a,b)=>(b.last.at||'').localeCompare(a.last.at||''))}
-function parentInbox(){const l=myThreads();if(ui.ptOpen){const t=byId('pthread',ui.ptOpen);if(t){lsSet('pts_'+meKey()+'_'+t.id,new Date().toISOString());return `<div class="card"><div class="row spread"><b>${esc(t.parentName)} · parent of ${esc(t.childFirst)}</b><button class="btn sm" data-act="ptback">Back</button></div><div class="ptmsgs">${(t.msgs||[]).map(m=>`<div class="ptm ${m.from==='parent'?'pin':'pout'}"><div class="small muted">${m.from==='parent'?esc(t.parentName):esc(nm('staff',m.by)||'Aldeia')} · ${esc(fmtAt(m.at))}</div>${esc(m.text)}</div>`).join('')||'<div class="small muted">No messages yet.</div>'}</div>
+function parentInbox(){const l=myThreads();if(ui.ptOpen){const t=byId('pthread',ui.ptOpen);if(t){lsSet('pts_'+meKey()+'_'+t.id,new Date().toISOString());return `<div class="card"><div class="row spread"><b>${esc(t.parentName)} · parent of ${esc(t.childFirst)}</b><button class="btn sm" data-act="ptback">Back</button></div><div class="ptmsgs">${(t.msgs||[]).map((m,mi)=>`<div class="ptm ${m.from==='parent'?'pin':'pout'}"><div class="small muted">${m.from==='parent'?esc(t.parentName):esc(nm('staff',m.by)||'Aldeia')} · ${esc(fmtAt(m.at))}</div>${esc(m.text)}${m.from==='parent'&&ui.isMgr&&PILOT&&feat('shout')?`<div><button class="hlink" data-act="shstart" data-id="${t.id}" data-i="${mi}">⭐ Share with the team</button></div>`:''}</div>`).join('')||'<div class="small muted">No messages yet.</div>'}</div>${ui.shF&&ui.shF.t===t.id?`<div class="card lesform"><b>Share with the team</b><div class="small muted">Staff see it as "a parent". Take out names, health details and anything private first.</div><textarea id="tf-sh" rows="3">${esc(ui.shF.text)}</textarea><div class="actions"><button class="btn sm primary" data-act="shsave">Share in Extras</button><button class="btn sm" data-act="shx">Cancel</button></div></div>`:''}
   <div class="row" style="gap:6px"><textarea id="tf-pt-r" rows="2" style="flex:1" placeholder="Reply to ${esc(firstN(t.parentName))}"></textarea>${micBtn('tf-pt-r')}</div><div class="actions"><button class="btn sm primary" data-act="ptsend" data-id="${t.id}">Send reply</button></div><div class="small muted">The parent sees your reply when they open their link. Send them a short WhatsApp if it's urgent.</div></div>`}}
   return l.length?`<div class="iblist">${l.map(x=>`<button class="ibrow" data-act="ptopen" data-id="${x.t.id}"><span class="stav">${esc((x.t.parentName||'?')[0])}</span><span class="ibm"><b>${esc(x.t.parentName)} · ${esc(x.t.childFirst)}</b><span class="${x.unread?'ub':''}">${esc((x.last.from==='parent'?'':'You: ')+x.last.text.slice(0,60))}</span></span><span class="ibr"><span>${esc(ibTime(x.last.at))}</span>${x.unread?`<span class="ibn">${x.unread}</span>`:''}</span></button>`).join('')}</div>`:'<div class="card empty">No parent messages yet. Parents can reply through the link in the weekly update.</div>'}
 
@@ -2931,6 +2950,7 @@ function vHQ(){if(!ui.isMgr)return '<div class="card empty">For the manager only
   return `<div class="row spread"><h2 style="margin:0">HQ dashboard</h2><span class="chips">${[['','Month'],['term','Term']].map(([v,n])=>`<button class="chip${(ui.hqP||'')===v?' on':''}" data-act="hqp" data-v="${v}">${n}</button>`).join('')}</span></div><div class="small muted">All branches · ${esc(P.name)} · ${esc(fmt(P.from))} – ${esc(fmt(P.to))}</div>
    <div class="hqk">${[['Planning on time',avg('plan')],['Lessons taught',avg('taught')],['Attendance',avg('att')],['Staff on the app',avg('app')]].map(([n,v])=>`<div class="hqt"><span class="small muted">${n}</span><b class="${cl(v)}">${f(v)}</b></div>`).join('')}<div class="hqt"><span class="small muted">Incidents</span><b>${rs.reduce((a,r)=>a+r.inc,0)}</b><span class="small muted">${rs.reduce((a,r)=>a+r.open,0)} open</span></div></div>
    <div class="ptwrap"><table class="ptab"><thead><tr><th>Branch</th><th class="num">Plan</th><th class="num">Taught</th><th class="num">Attend.</th><th class="num">On app</th><th class="num">Incid.</th></tr></thead><tbody>${rs.map((r,i)=>`<tr${i===rs.length-1?' class="pre"':''}><td>${esc(r.br.name)}</td><td class="num ${cl(r.plan)}">${f(r.plan)}</td><td class="num ${cl(r.taught)}">${f(r.taught)}</td><td class="num">${f(r.att)}</td><td class="num ${cl(r.app)}">${f(r.app)}</td><td class="num">${r.inc}</td></tr>`).join('')}<tr class="tot"><td>All branches</td><td class="num">${f(avg('plan'))}</td><td class="num">${f(avg('taught'))}</td><td class="num">${f(avg('att'))}</td><td class="num">${f(avg('app'))}</td><td class="num">${rs.reduce((a,r)=>a+r.inc,0)}</td></tr></tbody></table></div>
+   ${PILOT&&feat('regrace')&&raceMonth().length?`<div class="small">🏆 Register race leader this month: <b>${esc(kudoName(raceMonth()[0].id))}</b> · ${raceMonth()[0].wins} wins</div>`:''}
    ${att.length?`<div class="banner warnb small"><b>Needs attention</b><br>${att.slice(0,10).map(esc).join('<br>')}</div>`:'<div class="small ok">✓ Nothing needs attention.</div>'}
    <div class="small muted">Planning on time = week submitted by Friday 12:00 before the week. Lessons taught = required lessons with a plan marked Done. On app = school days each staff member opened the app.</div>
    <div class="actions"><button class="btn" data-act="hqpdf">Export PDF for HQ</button></div>`}
@@ -2965,9 +2985,39 @@ function moodToday(d){if(!ui.isMgr||!PILOT)return '';const w=parse(d).getDay();i
   return `<div class="card mdt"><div class="row spread"><b>Children's mood${d===todayIso()?' today':' · '+esc(fmt(d))}</b><span class="small muted">${ms.length} of ${kids.length} recorded · average ${avg}/5</span></div>
   <div class="wxcnt">${MOODS.slice().reverse().map(([v,e,l])=>`<span class="wxk"><span aria-hidden="true">${e}</span> ${ms.filter(m=>m.mood===v).length} <small>${esc(l.split('· ')[1])}</small></span>`).join('')}</div>
   ${low.length?low.map(m=>{const c=byId('children',m.childId)||{},mo=MOODS.find(k=>k[0]===m.mood);return `<button class="wxlow" style="width:100%;border:0;cursor:pointer;text-align:left" data-act="goto" data-k="child" data-v="${m.childId}"><span>${mo[1]} ${esc(c.name||'')}</span><span class="small muted">${esc(mo[2].split('· ')[1])} · by ${esc(kudoName(m.by))} ›</span></button>`}).join(''):'<div class="small ok">✓ No child is sad or upset.</div>'}</div>`}
+
+/* ---------- batch E ---------- */
+function winGate(){if(!PILOT||!loaded||!feat('winforce')||!feat('extras')||ui.viewing)return '';const n=new Date();if(n.getDay()!==5)return '';const t=todayIso(),me=ui.me||(ui.isMgr?'manager':'');if(!me)return '';
+  if(ui.me&&(holOf(t,ui.me)||leaveOf(ui.me,t)))return '';if(!ui.me&&holOf(t,''))return '';const ws=iso(mondayOf(n));if(S.wins.some(x=>x.ws===ws&&x.by===me))return '';
+  return `<div class="card termsg wingate"><div style="font-size:40px;text-align:center" aria-hidden="true">🎉</div><h3 style="text-align:center">It's Friday! What was your win this week?</h3><p class="small muted" style="text-align:center;margin:0 0 8px">Share one best moment with the team: a child's breakthrough, a lesson that worked, a kind colleague. Post it to carry on.</p>
+  <div class="row" style="gap:6px"><textarea id="tf-win" rows="3" style="flex:1" placeholder="My best moment this week was…" aria-label="Your best moment this week"></textarea>${micBtn('tf-win')}</div><div class="actions"><button class="btn primary big" data-act="winpost" data-ws="${ws}">Post my win</button></div></div>`}
+/* team birthday card */
+const mmdd=d=>(d||'').slice(5,10);
+function bdStaffSoon(){const t=todayIso(),out=[];for(let k=0;k<=3;k++){const d=iso(addDays(parse(t),k));liveStaff().forEach(x=>{if(x.dob&&mmdd(x.dob)===mmdd(d)&&x.id!==ui.me)out.push({x,d,k})})}return out}
+function bdCardOf(sid,y){return byId('bdcard',sid+'_'+y)}
+function bdTeamCard(d){if(!PILOT||!feat('bdcard')||d!==todayIso())return '';const t=todayIso(),y=t.slice(0,4);let h='';
+  const me=ui.me&&byId('staff',ui.me);if(me&&me.dob){for(let k=0;k<=3;k++){const bd=iso(addDays(parse(t),-k));if(mmdd(me.dob)===mmdd(bd)&&(k===0||[1,2,3].includes(k)&&parse(t).getDay()===1)){const c=bdCardOf(me.id,bd.slice(0,4)),l=(c&&c.lines)||[];if(l.length){if(!lsGet('bdc_'+me.id+'_'+y)){lsSet('bdc_'+me.id+'_'+y,'1');setTimeout(()=>{try{confetti()}catch(e){}},300)}
+    h+=`<div class="card bdtc"><div class="bdth">🎂 Happy birthday, ${esc(me.first||'')}!</div><div class="small muted" style="text-align:center">Your team wrote you a card</div><div class="bdtl">${l.map((x,i)=>`<div class="bdtm b${i%4}"><div>${esc(x.text)}</div><small>— ${esc(kudoName(x.by))}</small></div>`).join('')}</div></div>`}break}}}
+  bdStaffSoon().forEach(({x,d:bd,k})=>{const c=bdCardOf(x.id,bd.slice(0,4)),l=(c&&c.lines)||[],mine=l.find(z=>z.by===(ui.me||'manager')),when=k===0?'today':k===1?'tomorrow':'on '+DAYS_LONG[parse(bd).getDay()];
+    h+=`<div class="card bdtp"><b>🎂 ${esc(x.first||staffLabel(x))}'s birthday is ${when}</b>${mine?`<div class="small ok">✓ You wrote: "${esc(mine.text)}" · ${l.length} line${l.length>1?'s':''} from the team so far</div>`:`<div class="small muted">Add one line to the team card. ${esc(x.first||'')} only sees it on the day.</div><div class="addnew"><input type="text" id="tf-bdc-${x.id}" placeholder="Happy birthday! You make our days…" aria-label="Your birthday message"><button class="btn sm primary" data-act="bdcadd" data-s="${x.id}" data-y="${bd.slice(0,4)}">Add</button></div>`}</div>`});
+  return h}
+/* parent shout-outs */
+function shoutCard(){if(!PILOT||!feat('shout'))return '';const from=iso(addDays(parse(todayIso()),-30)),l=S.shout.filter(x=>(x.at||'').slice(0,10)>=from&&(ui.isMgr||!x.branchId||x.branchId===myBranch()||!myBranch())).sort((a,b)=>b.at.localeCompare(a.at)).slice(0,3);if(!l.length)return '';
+  return `<div class="card shoutc"><b>💛 From our parents</b>${l.map(x=>`<div class="shq">“${esc(x.text)}”<small>— a parent${x.branchId?' · '+esc(nm('branches',x.branchId)):''}${ui.isMgr?` · <button class="hlink" data-act="shdel" data-id="${x.id}">${ui.confirmDel==='sh'+x.id?'tap again to remove':'remove'}</button>`:''}</small></div>`).join('')}</div>`}
+/* register opening and race */
+const REG_OPEN='07:55';
+function regClosed(d){return PILOT&&feat('regopen')&&d===todayIso()&&nowHM()<REG_OPEN}
+function localHM(at){const x=new Date(at);return String(x.getHours()).padStart(2,'0')+':'+String(x.getMinutes()).padStart(2,'0')}
+function regDone(d){const out=[];S.branches.filter(b=>!b.archived).forEach(b=>{const ks=S.children.filter(c=>!c.archived&&c.branchId===b.id);if(!ks.length)return;const rs=ks.map(c=>byId('attendance',d+'_'+c.id));if(rs.some(r=>!r||!r.at))return;const last=rs.slice().sort((p,q)=>p.at.localeCompare(q.at)).pop();if(iso(new Date(last.at))!==d||!last.by||last.by==='manager')return;out.push({b,by:last.by,hm:localHM(last.at)})});return out.sort((p,q)=>p.hm.localeCompare(q.hm))}
+function raceMonth(){const t=todayIso(),f=t.slice(0,8)+'01',tally={};schoolDays(f,t).forEach(d=>{const r=regDone(d);if(!r.length)return;const w=r[0];const x=tally[w.by]||(tally[w.by]={id:w.by,wins:0,tm:[]});x.wins++;x.tm.push(toMin(w.hm))});
+  return Object.values(tally).map(x=>({...x,avg:Math.round(x.tm.reduce((a,b)=>a+b,0)/x.tm.length)})).sort((a,b)=>b.wins-a.wins||a.avg-b.avg)}
+const hmOf=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+function raceCard(){if(!PILOT||!feat('regrace'))return '';const l=raceMonth(),td=regDone(todayIso());if(!l.length&&!td.length)return '';const md=['🥇','🥈','🥉'];
+  return `<div class="card racec"><b>🏁 Register race · ${MON_LONG[Number(todayIso().slice(5,7))-1]}</b><div class="small muted">Fastest to have every child in the branch marked (from ${REG_OPEN}).</div>${td.length?`<div class="small">Today's fastest: <b>${esc(kudoName(td[0].by))}</b> · ${esc(td[0].hm)}</div>`:''}
+  ${l.slice(0,5).map((x,i)=>`<div class="racer"><span>${md[i]||(i+1)+'.'} ${esc(kudoName(x.id))}</span><span class="small muted">${x.wins} win${x.wins>1?'s':''} · avg ${hmOf(x.avg)}</span></div>`).join('')}</div>`}
 function homeTail(d){if(!ISTEST)return '';let h=coverBtn(d)?`<div class="funrow">${coverBtn(d)}</div>`:'';
   if(!fun())return h;
-  const parts=[[kudoCards(),'high-fives'],[wxCard(),'your week'],[starCard(),'star of the month'],[kidWinCard(d),'kid wins'],[mysteryCard(),'mystery colleague'],[winsCard(),'wins']].filter(x=>x[0]);
+  const parts=[[kudoCards(),'high-fives'],[shoutCard(),'parent love'],[wxCard(),'your week'],[raceCard(),'register race'],[starCard(),'star of the month'],[kidWinCard(d),'kid wins'],[mysteryCard(),'mystery colleague'],[winsCard(),'wins']].filter(x=>x[0]);
   const nk=kudosIn().length,op=!!ui.xtraOpen;
   const hint=[nk?nk+' high-five'+(nk>1?'s':'')+' for you':'',...parts.filter(x=>x[1]!=='high-fives').map(x=>x[1])].filter(Boolean).slice(0,3).join(' · ')||'High-fives and wins';
   return h+`<div class="xtra${op?' open':''}"><button class="xtrah" data-act="xtratog" aria-expanded="${op}"><span class="xpm" aria-hidden="true">${op?'−':'+'}</span><b>✨ Extras</b><span class="small muted">${esc(hint)}</span>${nk&&!op?`<span class="ncount">${nk}</span>`:''}</button>${op?`<div class="xtrab">${parts.map(x=>x[0]).join('')}<div class="funrow">${kudoForm()}</div></div>`:''}</div>`}
@@ -3004,15 +3054,17 @@ function vBday(){const f=ui.bdKind||'';const l=bdayList().filter(x=>!f||x.kind==
   return h}
 function regKids(){const br=ui.isMgr||ui.mgr?(ui.regBranch||''):(byId('staff',ui.me)||{}).branchId||'';return sortByName('children').filter(c=>!br||c.branchId===br)}
 function vReg(){const d=focusDay(),kids=regKids(),rec=c=>byId('attendance',d+'_'+c.id);
-  const p=kids.filter(c=>rec(c)&&rec(c).present).length,a=kids.filter(c=>rec(c)&&!rec(c).present).length;
+  const p=kids.filter(c=>rec(c)&&rec(c).present).length,a=kids.filter(c=>rec(c)&&!rec(c).present).length,lt=kids.filter(c=>rec(c)&&rec(c).late).length,rc=regClosed(d);
   let h=weekNav();
   if(ui.isMgr)h+=`<div class="card"><div class="grid2"><label class="fld"><span>Branch</span><select data-uiset="regBranch">${opt('branches',ui.regBranch||'','All branches')}</select></label></div></div>`;
   if(PILOTNOTE)h+=regPrintCard();
-  h+=`<div class="row spread"><div class="stats"><span class="pill upcoming">${d===todayIso()?'Today':fmt(d)}</span><span class="pill done">Present ${p}</span><span class="pill missed">Absent ${a}</span><span class="pill">Not marked ${kids.length-p-a}</span></div><button class="btn sm" data-act="attall" data-d="${d}">Mark the rest present</button></div>`;
+  if(rc)h+=`<div class="banner"><b>The register opens at ${REG_OPEN}.</b> <span class="small">Mark the children from ${REG_OPEN} today.</span></div>`;
+  else if(PILOT&&feat('late')&&d===todayIso())h+=`<div class="small muted" style="margin:2px 0 6px">Child arrived late? Tap <b>Late</b>. It counts as present, with no absence alert and nothing on the report card.</div>`;
+  h+=`<div class="row spread"><div class="stats"><span class="pill upcoming">${d===todayIso()?'Today':fmt(d)}</span><span class="pill done">Present ${p}</span><span class="pill missed">Absent ${a}</span>${lt?`<span class="pill due">Late ${lt}</span>`:''}<span class="pill">Not marked ${kids.length-p-a}</span></div><button class="btn sm" data-act="attall" data-d="${d}">Mark the rest present</button></div>`;
   if(!kids.length)return h+`<div class="card empty">No children in this branch yet. Add them in Setup → Children.</div>`;
   if(PILOT){const ab=absAlerts().filter(a=>kids.some(k=>k.id===a.cid));if(ab.length)h+=`<div class="banner warnb"><b>Patterns to look at</b>${ab.map(a=>`<span class="small">${esc(a.txt)}</span>`).join('')}</div>`}
   h+=`<div class="list">${kids.map(c=>{const r=rec(c);return `<div class="li"><div class="lt"><b>${esc(c.name)}</b>${c.medical?` <button type="button" class="tag medtag" data-act="medview" data-id="${c.id}">Medical alert</button>`:''}<div class="muted small">${esc(nm('grades',c.gradeId))}${r?' · marked by '+esc(nm('staff',r.by)):''}</div></div>
-    <div class="acts"><button class="btn sm ${r&&r.present?'primary':''}" data-act="att" data-d="${d}" data-c="${c.id}" data-v="1">Present</button><button class="btn sm ${r&&!r.present?'danger attabs':''}" data-act="att" data-d="${d}" data-c="${c.id}" data-v="0">Absent</button></div>${PILOT&&r&&r.present?moodBtns(d,c):''}</div>`}).join('')}</div>`;
+    <div class="acts"><button class="btn sm ${r&&r.present&&!r.late?'primary':''}" data-act="att" data-d="${d}" data-c="${c.id}" data-v="1"${rc?' disabled':''}>Present</button>${PILOT&&feat('late')?`<button class="btn sm ${r&&r.late?'latebtn':''}" data-act="att" data-d="${d}" data-c="${c.id}" data-v="L"${rc?' disabled':''}>Late</button>`:''}<button class="btn sm ${r&&!r.present?'danger attabs':''}" data-act="att" data-d="${d}" data-c="${c.id}" data-v="0"${rc?' disabled':''}>Absent</button></div>${PILOT&&r&&r.present?moodBtns(d,c):''}</div>`}).join('')}</div>`;
   return h}
 function backupDue(){if(!ui.isMgr||!loaded)return '';const lb=(S.settings.lastBackup||'').slice(0,10),t=todayIso();
   const due=!lb||daysBetween(lb,t)>=7||(new Date().getDay()===5&&lb<t);if(!due)return '';
@@ -3486,7 +3538,7 @@ function secForm(sec,inline){
 }
 const RESET_GROUPS=[['Daily records',[['entries','Ticks and comments'],['plans','Planning'],['signoffs','Sign-offs'],['plocks','Planning locks'],['online','Online time'],['attendance','Attendance register'],['clock','Clock-ins'],['feedback','Messages and notes'],['replies','Message replies'],['announce','Announcements'],['requests','Resource requests'],['contacts','Parent contact log'],['log','Change log'],['papprove','Planning approvals'],['leavereq','Leave and sick requests'],['incidents','Incidents'],['maint','Repairs'],['mood','Child mood check-ins'],['stutests','Student tests (written / HQ)'],['ibhide','Hidden inbox chats']]],
   ['Duties and calendar',[['resp','Responsibilities (duties)'],['tests','Test reminders'],['terms','School terms'],['breaks','Break times'],['leave','Staff leave'],['holidays','Public holidays'],['schoolhol','School holidays']]],
-  ['Lists',[['staff','Staff'],['children','Children'],['branches','Branches'],['grades','Grades'],['curriculum','Curriculum'],['topics','Subjects'],['periods','Time periods'],['groups','Class groups'],['lessons','Class timetable lessons'],['meetings','Staff meetings'],['pinvite','Parent consent links'],['pconsent','Parent consents'],['kidnotes','Child notes from lessons'],['handover','Handover notes'],['marks','Test marks'],['goals','Individual goals'],['goalticks','Goal progress ticks'],['reports','Report card comments'],['pupd','Weekly parent updates'],['pthread','Parent message threads'],['pphotos','Photos of the day'],['certs','Staff training and certificates'],['pbook','Parent meeting bookings']]],
+  ['Lists',[['staff','Staff'],['children','Children'],['branches','Branches'],['grades','Grades'],['curriculum','Curriculum'],['topics','Subjects'],['periods','Time periods'],['groups','Class groups'],['lessons','Class timetable lessons'],['meetings','Staff meetings'],['pinvite','Parent consent links'],['pconsent','Parent consents'],['kidnotes','Child notes from lessons'],['handover','Handover notes'],['marks','Test marks'],['goals','Individual goals'],['goalticks','Goal progress ticks'],['reports','Report card comments'],['pupd','Weekly parent updates'],['pthread','Parent message threads'],['pphotos','Photos of the day'],['certs','Staff training and certificates'],['pbook','Parent meeting bookings'],['bdcard','Team birthday cards'],['shout','Parent shout-outs']]],
   ['Fun and recognition',[['kudos','High-fives'],['wins','Friday wins'],['kidwins','Kid wins'],['stamps','Milestone stamps'],['wxmood','Weekly weather mood']]],
   ['Confirmations',[['acks','"Got it" confirmations']]]];
 const RESET_ALL=RESET_GROUPS.flatMap(g=>g[1]);
@@ -3750,10 +3802,10 @@ const acts={
   pwresetall:async()=>{if(ui.confirmDel!=='pwall'){ui.confirmDel='pwall';render();return}ui.confirmDel=null;const ems=liveStaff().map(x=>(x.email||'').trim()).filter(Boolean);let n=0;
     for(const e of ems){try{await window.fbAuth.sendPasswordResetEmail(e);n++}catch(x){}}logAct(`Sent password reset to ${n} staff`);render();toast(`Password reset email sent to ${n} staff`,4000)},
   medview:b=>{const c=byId('children',b.dataset.id);if(c)toast(`${c.name}: ${c.medical}`,7000)},
-  att:async b=>{const d=b.dataset.d,cid=b.dataset.c,v=b.dataset.v==='1',id=d+'_'+cid,cur=byId('attendance',id);
-    if(cur&&!!cur.present===v){S.attendance=S.attendance.filter(x=>x.id!==id);render();await remove('attendance',id);return}
-    const data={date:d,childId:cid,present:v,by:ui.me||'manager',at:new Date().toISOString()};S.attendance=[...S.attendance.filter(x=>x.id!==id),{id,...data}];render();await put('attendance',id,data)},
-  attall:async b=>{const d=b.dataset.d;for(const c of regKids()){const id=d+'_'+c.id;if(byId('attendance',id))continue;const data={date:d,childId:c.id,present:true,by:ui.me||'manager',at:new Date().toISOString()};S.attendance.push({id,...data});put('attendance',id,data)}render();toast('Everyone not yet marked is now present')},
+  att:async b=>{const d=b.dataset.d,cid=b.dataset.c,mode=b.dataset.v,v=mode!=='0',late=mode==='L',id=d+'_'+cid,cur=byId('attendance',id);if(regClosed(d)){toast('The register opens at '+REG_OPEN+'.');return}
+    if(cur&&(late?!!cur.late:(!!cur.present===v&&!cur.late))){S.attendance=S.attendance.filter(x=>x.id!==id);render();await remove('attendance',id);return}
+    const data={date:d,childId:cid,present:v,by:ui.me||'manager',at:new Date().toISOString()};if(late)data.late=true;S.attendance=[...S.attendance.filter(x=>x.id!==id),{id,...data}];render();await put('attendance',id,data)},
+  attall:async b=>{const d=b.dataset.d;if(regClosed(d)){toast('The register opens at '+REG_OPEN+'.');return}for(const c of regKids()){const id=d+'_'+c.id;if(byId('attendance',id))continue;const data={date:d,childId:c.id,present:true,by:ui.me||'manager',at:new Date().toISOString()};S.attendance.push({id,...data});put('attendance',id,data)}render();toast('Everyone not yet marked is now present')},
   ttprint:()=>printTimetable(),
   onlinexl:()=>onlineExcel(),
   ydayack:b=>{lsSet('ydayack_'+meKey(),todayIso());const m=document.getElementById('ydm');if(m)m.remove();if(b.dataset.go==='1'){ui.tab='check';ui.ws=mondayOf(new Date());ui.day='all';ui.ydayClosed=false;render();window.scrollTo(0,0)}},
@@ -3943,7 +3995,7 @@ const acts={
   kudosend:async()=>{const to=val('tf-kd-to'),text=val('tf-kd-text')||ui.kudoT;if(!to){toast('Choose who gets the high-five.');return}if(!text){toast('Pick a reason or write one.');return}
     if(await put('kudos',newId(),{from:ui.me||'manager',to,text,at:new Date().toISOString()})){ui.kudo=false;ui.clear.add('tf-kd-');render();confetti();toast('High-five sent 🙌')}},
   kudoseen:()=>{lsSet('kudoseen_'+meKey(),new Date().toISOString());render()},
-  winpost:async b=>{const text=val('tf-win');if(!text){toast('Write your best moment first.');return}if(await put('wins',newId(),{by:ui.me||'manager',ws:b.dataset.ws,text,at:new Date().toISOString()})){ui.clear.add('tf-win');render();toast('Posted to the wins wall 🎉')}},
+  winpost:async b=>{const text=val('tf-win');if(!text){toast('Write your best moment first.');return}const wid=newId(),wd={by:ui.me||'manager',ws:b.dataset.ws,text,at:new Date().toISOString()};if(await put('wins',wid,wd)){if(!S.wins.some(x=>x.id===wid))S.wins=[...S.wins,{id:wid,...wd}];ui.clear.add('tf-win');render();toast('Posted to the wins wall 🎉')}},
   eodhide:()=>{lsSet('eod_'+meKey()+'_'+todayIso(),'1');render()},
   eodremind:async()=>{const d=todayIso();let n=0;for(const s of liveStaff()){const x=dayStat(s.id,d);if(!x.open.length)continue;n++;await put('feedback',newId(),{to:s.id,from:'manager',text:`Reminder: you still have ${x.open.length} thing${x.open.length===1?'':'s'} open today. Please finish or add a comment.`,at:new Date().toISOString()})}toast(n?`Reminder sent to ${n} staff`:'Nothing open');lsSet('eod_'+meKey()+'_'+d,'1');render()},
   coverask:()=>{ui.coverAsk=true;render()},coverx:()=>{ui.coverAsk=false;render()},
@@ -4190,6 +4242,10 @@ const acts={
   bptog:b=>{const bc=bpClosed(),id=b.dataset.s;bc.has(id)?bc.delete(id):bc.add(id);lsSet('bpclosed',JSON.stringify([...bc]));render()},
   bpall:b=>{const bc=bpClosed();bc.clear();if(b.dataset.v==='1')scopeStaff().forEach(x=>bc.add(x.id));lsSet('bpclosed',JSON.stringify([...bc]));render()},
   latego:b=>{const d=b.dataset.d;acts.tab({dataset:{t:'plan'}});ui.ws=mondayOf(parse(d));ui.plDay=d;if(ui.mgr){ui.plPerson=true;ui.planFull=false;ui.f.staff=''}render()},
+  bdcadd:async b=>{const sid=b.dataset.s,y=b.dataset.y,id=sid+'_'+y,v=val('tf-bdc-'+sid).trim();if(!v){toast('Write your line first.');return}const cur=byId('bdcard',id),lines=[...((cur&&cur.lines)||[]).filter(x=>x.by!==(ui.me||'manager')),{by:ui.me||'manager',text:v,at:new Date().toISOString()}],d={staffId:sid,year:y,lines};S.bdcard=[...S.bdcard.filter(x=>x.id!==id),{id,...d}];ui.clear.add('tf-bdc-');render();await put('bdcard',id,d);toast('Added to the card 🎂')},
+  shstart:b=>{const t=byId('pthread',b.dataset.id),m=t&&(t.msgs||[])[Number(b.dataset.i)];if(!m)return;ui.shF={t:t.id,text:m.text};render()},shx:()=>{ui.shF=null;render()},
+  shsave:async()=>{const f=ui.shF,t=f&&byId('pthread',f.t),v=val('tf-sh').trim();if(!v){toast('Type the message to share.');return}const id=newId(),d={text:v,branchId:(t&&t.branchId)||'',by:'manager',at:new Date().toISOString()};S.shout=[...S.shout,{id,...d}];ui.shF=null;render();await put('shout',id,d);toast('Shared with the team 💛')},
+  shdel:async b=>{const id=b.dataset.id;if(ui.confirmDel!=='sh'+id){ui.confirmDel='sh'+id;render();return}ui.confirmDel=null;await remove('shout',id);render()},
   ttimport:async()=>{if(!ui.isMgr)return;if(S.lessons.some(l=>l.src===TT_CT.src)){toast('This timetable is already imported.');return}
     toast('Importing the timetable…');let br=S.branches.find(b=>!b.archived&&/cape/i.test(b.name||''));
     if(!br){const id=newId();br={id,name:'Cape Town',country:'ZA'};await put('branches',id,{name:'Cape Town',country:'ZA'});S.branches=[...S.branches,br]}
